@@ -55,3 +55,33 @@ export const RewardSchema = z.object({
   summary: GamificationSummarySchema,
 });
 export type Reward = z.infer<typeof RewardSchema>;
+
+/**
+ * Badges earned on Me. Each one is derived from the XP ledger or the longest
+ * streak, which never go down, so a badge once earned stays earned.
+ */
+export const BadgeIdSchema = z.enum([
+  "FIRST_WIN",
+  "STREAK_7",
+  "STREAK_30",
+  "SKILL_BUILDER",
+  "SHARP_MIND",
+  "DECISION_MAKER",
+  "GOAL_GETTER",
+]);
+export type BadgeId = z.infer<typeof BadgeIdSchema>;
+
+export const BadgeSchema = z.object({
+  id: BadgeIdSchema,
+  name: z.string(),
+  description: z.string(),
+  earned: z.boolean(),
+  /** Progress towards the badge, capped at target once earned. */
+  current: z.number().int().min(0),
+  target: z.number().int().positive(),
+});
+export type Badge = z.infer<typeof BadgeSchema>;
+
+export const BadgeListSchema = z.object({ badges: z.array(BadgeSchema) });
+export type BadgeList = z.infer<typeof BadgeListSchema>;
+export const BadgeListResponseSchema = createApiSuccessSchema(BadgeListSchema);

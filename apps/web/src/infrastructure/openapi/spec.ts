@@ -7,6 +7,7 @@ import {
   FeedResponseSchema,
   CardResponseSchema,
   GamificationSummaryResponseSchema,
+  BadgeListResponseSchema,
   MeResponseSchema,
   QuizAnswerResponseSchema,
   SavedCardsResponseSchema,
@@ -147,6 +148,7 @@ export function buildOpenApiSpec(serverUrl = "/api/v1") {
         AccountDeletionResponse: fromZod(AccountDeletionResponseSchema),
         UpdateProfileRequest: fromZod(UpdateProfileRequestSchema),
         GamificationSummaryResponse: fromZod(GamificationSummaryResponseSchema),
+        BadgeListResponse: fromZod(BadgeListResponseSchema),
         FeedResponse: fromZod(FeedResponseSchema),
         CardResponse: fromZod(CardResponseSchema),
         SavedCardsResponse: fromZod(SavedCardsResponseSchema),
@@ -259,6 +261,17 @@ export function buildOpenApiSpec(serverUrl = "/api/v1") {
           security: [{ BearerAuth: [] }],
           responses: {
             "200": { description: "OK", content: json(ref("GamificationSummaryResponse")) },
+            ...errorResponses(["401", "403"]),
+          },
+        },
+      },
+      "/me/badges": {
+        get: {
+          tags: ["Gamification"],
+          summary: "List badges with the learner's progress",
+          security: [{ BearerAuth: [] }],
+          responses: {
+            "200": { description: "OK", content: json(ref("BadgeListResponse")) },
             ...errorResponses(["401", "403"]),
           },
         },

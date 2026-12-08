@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import type { FeedCard } from "@sankofa/contracts";
+import type { Badge, FeedCard } from "@sankofa/contracts";
 import { PrimaryButton, ProgressBar } from "../../components/ui";
 import { useMe, useSession } from "../../app/session";
 import { sankofaApi } from "../../services/api/sankofa";
@@ -11,6 +11,7 @@ import { LEVEL_NAMES, streakLabel } from "../format";
 import { SettingsScreen } from "../settings/SettingsScreen";
 import { cardCache } from "../../services/offline/storage";
 import { SavedCardsViewer } from "./SavedCardsViewer";
+import { BadgeGrid } from "./BadgeGrid";
 import { progressMilestone, type Milestone } from "../share/milestone";
 import { ShareMilestoneSheet } from "../share/ShareMilestoneSheet";
 
@@ -20,6 +21,7 @@ export function MeScreen() {
   const me = useMe();
   const { refresh, signOut } = useSession();
   const [saved, setSaved] = useState<FeedCard[] | null>(null);
+  const [badges, setBadges] = useState<Badge[] | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [sharing, setSharing] = useState<Milestone | null>(null);
@@ -41,13 +43,23 @@ export function MeScreen() {
     }
   }, [me.id]);
 
+  const loadBadges = useCallback(async () => {
+    // Badges are a nice-to-have on Me: keep the last list if the network fails.
+    try {
+      setBadges(await sankofaApi.getBadges());
+    } catch {
+      /* offline: leave as is */
+    }
+  }, []);
+
   useEffect(() => {
     void loadSaved();
-  }, [loadSaved]);
+    void loadBadges();
+  }, [loadSaved, loadBadges]);
 
   async function onRefresh() {
     setRefreshing(true);
-    await Promise.all([refresh(), loadSaved()]);
+    await Promise.all([refresh(), loadSaved(), loadBadges()]);
     setRefreshing(false);
   }
 
@@ -113,6 +125,13 @@ export function MeScreen() {
           </View>
           <ProgressBar value={goalPct} />
         </View>
+
+        {badges && badges.length > 0 ? (
+          <>
+            <Text style={styles.section}>Badges</Text>
+            <BadgeGrid badges={badges} />
+          </>
+        ) : null}
 
         <Text style={styles.section}>Saved</Text>
         {saved === null && <Text style={styles.small}>Loading…</Text>}
