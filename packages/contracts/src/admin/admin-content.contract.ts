@@ -75,6 +75,8 @@ const cardInputShape = {
   sourceName: nullableText(120).default(null),
   sourceUrl: z.string().url().max(500).nullable().default(null),
   disclaimer: nullableText(200).default(null),
+  /** An image from the media library, shown at the top of the card. */
+  imageId: z.string().uuid().nullable().default(null),
   questions: z.array(AdminQuizQuestionInputSchema).max(10).default([]),
   claims: z.array(AdminClaimInputSchema).max(20).default([]),
 };
@@ -201,6 +203,9 @@ export const AdminCardSchema = z.object({
   sourceName: z.string().nullable(),
   sourceUrl: z.string().nullable(),
   disclaimer: z.string().nullable(),
+  image: z
+    .object({ id: z.string().uuid(), url: z.string(), alt: z.string(), credit: z.string() })
+    .nullable(),
   isEvergreen: z.boolean(),
   isFirstWin: z.boolean(),
   publishedAt: z.string().datetime().nullable(),

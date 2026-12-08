@@ -44,6 +44,7 @@ import {
 import { useMe, useSession } from "../_lib/session";
 import { AiBadge, StatusBadge } from "./Badges";
 import { BodyFields } from "./BodyFields";
+import { ImagePicker } from "./ImagePicker";
 import { PhonePreview } from "./PhonePreview";
 
 const NEEDS_NOTE: readonly EditorialAction[] = ["REQUEST_CHANGES", "REJECT"];
@@ -291,6 +292,11 @@ export function CardEditor({
                 onChange={(e) => set({ title: e.target.value })}
               />
             </label>
+            <ImagePicker
+              value={form.image}
+              disabled={!editable}
+              onChange={(image) => set({ image })}
+            />
             <BodyFields
               type={form.type}
               body={form.body}

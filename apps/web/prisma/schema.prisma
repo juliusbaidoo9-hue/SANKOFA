@@ -53,6 +53,7 @@ model User {
   quizAttempts     QuizAttempt[]
   auditLogs        AuditLog[]
   checkedClaims    ContentClaim[]
+  uploadedMedia    MediaAsset[]
 
   @@map("users")
 }
@@ -216,12 +217,14 @@ model ContentCard {
   aiPromptVersion  String?       @map("ai_prompt_version")
   /// Latest editor note when changes are requested or a draft is rejected.
   reviewNote       String?       @map("review_note")
+  imageId          String?       @map("image_id") @db.Uuid
   createdAt        DateTime      @default(now()) @map("created_at")
   updatedAt        DateTime      @updatedAt @map("updated_at")
 
   questions    QuizQuestion[]
   interactions CardInteraction[]
   claims       ContentClaim[]
+  image        MediaAsset?       @relation(fields: [imageId], references: [id], onDelete: Restrict)
 
   @@index([status, publishedAt(sort: Desc), id])
   @@index([status, isEvergreen])
@@ -245,6 +248,27 @@ model QuizQuestion {
 
   @@index([cardId, position])
   @@map("quiz_questions")
+}
+
+/// An uploaded photo, stored as WebP. Credit and alt text are required (editorial rule 6).
+model MediaAsset {
+  id           String   @id @default(uuid()) @db.Uuid
+  storageKey   String   @unique @map("storage_key")
+  url          String
+  mimeType     String   @map("mime_type")
+  width        Int
+  height       Int
+  bytes        Int
+  credit       String
+  alt          String
+  uploadedById String?  @map("uploaded_by_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  uploadedBy User?         @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  cards      ContentCard[]
+
+  @@index([createdAt(sort: Desc)])
+  @@map("media_assets")
 }
 
 /// A factual claim in a card that must be fact-checked before approval.

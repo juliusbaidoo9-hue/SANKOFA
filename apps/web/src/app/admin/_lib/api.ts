@@ -30,7 +30,7 @@ export type TokenGetter = () => Promise<string>;
 export async function apiFetch<T>(
   getToken: TokenGetter,
   path: string,
-  init?: { method?: string; body?: unknown },
+  init?: { method?: string; body?: unknown; form?: FormData },
 ): Promise<T> {
   const token = await getToken();
   const res = await fetch(`/api/v1${path}`, {
@@ -39,7 +39,7 @@ export async function apiFetch<T>(
       authorization: `Bearer ${token}`,
       ...(init?.body !== undefined ? { "content-type": "application/json" } : {}),
     },
-    body: init?.body !== undefined ? JSON.stringify(init.body) : undefined,
+    body: init?.form ?? (init?.body !== undefined ? JSON.stringify(init.body) : undefined),
     cache: "no-store",
   });
   const json = (await res.json().catch(() => null)) as

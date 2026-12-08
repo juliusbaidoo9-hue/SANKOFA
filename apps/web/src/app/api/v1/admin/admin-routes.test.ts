@@ -10,6 +10,10 @@ const { GET: listCards, POST: createCard } = await import("./cards/route");
 const { POST: transition } = await import("./cards/[cardId]/transitions/route");
 const { GET: me } = await import("./me/route");
 const { POST: aiDraft } = await import("../internal/ai-drafts/route");
+const { GET: listUsers } = await import("./users/route");
+const { PUT: changeRole } = await import("./users/[userId]/role/route");
+const { POST: upload } = await import("./media/route");
+const { GET: mediaFile } = await import("../media/files/[...key]/route");
 
 const ID = "7f1c0f43-3f39-4a4b-9a43-2a0b1f8b5a10";
 const as = (role: string) => ({ userId: ID, firebaseUid: "f1", role, isNewUser: false });
@@ -101,5 +105,60 @@ describe("/api/v1/internal/ai-drafts", () => {
     );
     expect(badBody.status).toBe(400);
     delete process.env.CONTENT_PIPELINE_SECRET;
+  });
+});
+
+describe("/api/v1/admin/users and /admin/media", () => {
+  it("keeps the team screen to admins only", async () => {
+    for (const role of ["EDITOR", "MODERATOR", "LEARNER"]) {
+      authenticateRequest.mockResolvedValue(as(role));
+      expect((await listUsers(req("/api/v1/admin/users"), undefined)).status).toBe(403);
+      const res = await changeRole(
+        req(`/api/v1/admin/users/${ID}/role`, { method: "PUT", body: '{"role":"ADMIN"}' }),
+        { params: Promise.resolve({ userId: ID }) },
+      );
+      expect(res.status).toBe(403);
+    }
+  });
+
+  it("only lets admins hand out Phase 1 roles", async () => {
+    authenticateRequest.mockResolvedValue(as("ADMIN"));
+    const res = await changeRole(
+      req(`/api/v1/admin/users/${ID}/role`, { method: "PUT", body: '{"role":"SPONSOR"}' }),
+      { params: Promise.resolve({ userId: ID }) },
+    );
+    expect(res.status).toBe(400);
+  });
+
+  it("rejects uploads that are not multipart, and moderators", async () => {
+    authenticateRequest.mockResolvedValue(as("EDITOR"));
+    const notForm = await upload(
+      req("/api/v1/admin/media", { method: "POST", body: '{"file":"x"}' }),
+      undefined,
+    );
+    expect(notForm.status).toBe(400);
+
+    authenticateRequest.mockResolvedValue(as("MODERATOR"));
+    const form = new FormData();
+    form.set("file", new File([new Uint8Array([1, 2, 3])], "a.jpg", { type: "image/jpeg" }));
+    form.set("credit", "Photo: test");
+    form.set("alt", "A test photo");
+    form.set("confirmLicensed", "true");
+    const res = await upload(
+      new NextRequest("http://localhost/api/v1/admin/media", {
+        method: "POST",
+        body: form,
+        headers: { authorization: "Bearer token" },
+      }),
+      undefined,
+    );
+    expect(res.status).toBe(403);
+  });
+
+  it("never serves files outside the media folder", async () => {
+    const res = await mediaFile(new Request("http://localhost/x"), {
+      params: Promise.resolve({ key: ["..", "..", "package.json"] }),
+    });
+    expect(res.status).toBe(404);
   });
 });
