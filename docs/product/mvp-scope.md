@@ -35,6 +35,7 @@ Per Section 21 of `Sankofa — App Product & Technical Specification.pdf`, Phase
   - Avatar, name, level title, XP, streak, badges earned, *My Worlds* selector, saved items, and Settings (notifications, daily goal, reminder time, data saver, dark mode, privacy/analytics consent, account deletion request).
 - **Notifications (MVP Core):**
   - Daily reminder at user's chosen time; streak-at-risk reminder at 8 PM if goal not met. Max 2 push notifications/day (excluding user-requested replies), all toggleable.
+  - Build notification preferences as named categories (for example `daily_reminder`, `streak_at_risk`) so the planned **Event Alerts** category can be added later without reworking settings or delivery.
 
 ### 1.2 Web Application, Backend & Admin CMS (Next.js)
 - **REST API (`/api/v1`):** Authentication verification (Firebase Admin SDK), user profile & onboarding persistence, feed delivery & pagination, progress & quiz submission, XP/streak calculation, saved items, and editorial CMS endpoints.
@@ -63,6 +64,7 @@ The following features are explicitly deferred to **Phase 2**, **Phase 3**, or *
   - **Sankofa Weekly** digital magazine (Monday drop, reader, audio version, archive).
   - **Leaderboards** (weekly rankings among friends, city, national).
   - **iOS release** (architecture supports it from day 1, store launch is Phase 2).
+  - **Event Alerts** (push notification to all users when a Ghana business conference, seminar, or workshop is announced; admin-curated event list in the CMS; own notification toggle, outside the 2-per-day learning reminder cap only if the founder approves).
 - **Phase 3 (Scale):**
   - **Live Quiz Battles** (scheduled weekly real-time quiz with prizes).
   - **Duel a Friend** (5-question head-to-head challenges).

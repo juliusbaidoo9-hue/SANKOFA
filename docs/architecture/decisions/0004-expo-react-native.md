@@ -1,6 +1,6 @@
 # ADR 0004: Use Expo (Managed Workflow with CNG) for React Native Mobile App
 
-- **Status:** Proposed (Requires Founder/Lead Approval)
+- **Status:** Accepted (founder confirmed React Native over Flutter on 2026-12-08)
 - **Date:** 2026-12-07
 
 ## Context

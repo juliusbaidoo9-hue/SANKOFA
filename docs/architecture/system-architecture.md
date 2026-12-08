@@ -37,7 +37,7 @@ Sankofa is structured as a single pnpm monorepo hosting two independent applicat
 
 ## 2. Deviations from the Original Proposal
 
-The original specification (`Sankofa — App Product & Technical Specification.pdf`, Section 18) suggested Flutter for mobile and Supabase/Firebase BaaS for the backend. The following approved engineering decisions supersede those recommendations while preserving all product requirements:
+The original specification (`Sankofa — App Product & Technical Specification.pdf`, Section 18) suggested Flutter for mobile and Supabase/Firebase BaaS for the backend. The following approved engineering decisions supersede those recommendations while preserving all product requirements. The founder re-confirmed React Native (not Flutter) on 2026-12-08, even though the founder's master document originally listed Flutter:
 
 | Area | Original Proposal | Approved Architecture | Rationale |
 | :--- | :--- | :--- | :--- |
