@@ -11,6 +11,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { FeedCard, FeedPage, Reward } from "@sankofa/contracts";
 import { PrimaryButton } from "../../components/ui";
+import { HeaderLogo } from "../../components/brand";
 import { useMe, useSession } from "../../app/session";
 import { sankofaApi } from "../../services/api/sankofa";
 import { sankofaTheme as t } from "../../theme/tokens";
@@ -124,7 +125,7 @@ export function FeedScreen() {
   return (
     <SafeAreaView style={styles.root} edges={["top"]}>
       <View style={styles.header}>
-        <Text style={styles.brand}>Sankofa</Text>
+        <HeaderLogo />
         <Text
           style={styles.stats}
           accessibilityLabel={`${streakLabel(g.currentStreak)}, ${g.totalXp} XP`}
@@ -207,23 +208,28 @@ const styles = StyleSheet.create({
     paddingHorizontal: t.spacing.lg,
     minHeight: 48,
   },
-  brand: { color: t.colors.offWhite, fontSize: 18, fontWeight: "700" },
-  stats: { color: t.colors.offWhite, fontSize: 14, fontWeight: "600" },
+  stats: { fontFamily: t.fonts.label, color: t.colors.offWhite, fontSize: 14 },
   feed: { flex: 1 },
   offline: {
+    fontFamily: t.fonts.label,
     color: t.colors.navy,
     backgroundColor: t.colors.mint,
     fontSize: 13,
-    fontWeight: "600",
     textAlign: "center",
     paddingVertical: 6,
   },
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: t.spacing.lg },
-  message: { color: t.colors.mutedOnNavy, fontSize: 16, textAlign: "center", lineHeight: 23 },
+  message: {
+    fontFamily: t.fonts.body,
+    color: t.colors.mutedOnNavy,
+    fontSize: 16,
+    textAlign: "center",
+    lineHeight: 23,
+  },
   caughtUpTitle: {
+    fontFamily: t.fonts.title,
     color: t.colors.white,
     fontSize: t.typography.h2,
-    fontWeight: "700",
     marginBottom: t.spacing.xs,
   },
 });

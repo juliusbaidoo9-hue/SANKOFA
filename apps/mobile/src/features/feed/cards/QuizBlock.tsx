@@ -114,12 +114,18 @@ export function QuizBlock(props: {
 const styles = StyleSheet.create({
   question: { marginTop: t.spacing.sm },
   prompt: {
+    fontFamily: t.fonts.title,
     fontSize: 18,
-    fontWeight: "700",
     color: t.colors.navy,
     marginBottom: t.spacing.sm,
     lineHeight: 25,
   },
-  feedback: { fontSize: 15, color: t.colors.mutedText, marginTop: 4 },
-  explanation: { fontSize: 15, color: t.colors.charcoal, lineHeight: 22, marginTop: t.spacing.xs },
+  feedback: { fontFamily: t.fonts.body, fontSize: 15, color: t.colors.mutedText, marginTop: 4 },
+  explanation: {
+    fontFamily: t.fonts.body,
+    fontSize: 15,
+    color: t.colors.charcoal,
+    lineHeight: 22,
+    marginTop: t.spacing.xs,
+  },
 });

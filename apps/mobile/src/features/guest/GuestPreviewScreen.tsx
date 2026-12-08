@@ -11,7 +11,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import type { FeedCard } from "@sankofa/contracts";
 import { PrimaryButton } from "../../components/ui";
 import { sankofaApi } from "../../services/api/sankofa";
-import { SLOGAN, sankofaTheme as t } from "../../theme/tokens";
+import { Slogan } from "../../components/brand";
+import { sankofaTheme as t } from "../../theme/tokens";
 import { CardView } from "../feed/cards/CardView";
 
 /** Guests can swipe up to 3 cards, then are asked to sign up. */
@@ -60,7 +61,9 @@ export function GuestPreviewScreen(props: { onSignUp: () => void }) {
                   <Text style={styles.text}>
                     Sign up free to answer quizzes, save cards, earn XP and keep your streak.
                   </Text>
-                  <Text style={styles.slogan}>{SLOGAN}</Text>
+                  <View style={styles.slogan}>
+                    <Slogan />
+                  </View>
                   <PrimaryButton
                     label="Sign up free"
                     onPress={props.onSignUp}
@@ -81,18 +84,19 @@ const styles = StyleSheet.create({
   feed: { flex: 1 },
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: t.spacing.lg },
   title: {
+    fontFamily: t.fonts.headline,
     color: t.colors.white,
     fontSize: t.typography.h1,
-    fontWeight: "700",
     textAlign: "center",
   },
   text: {
+    fontFamily: t.fonts.body,
     color: t.colors.mutedOnNavy,
     fontSize: 16,
     lineHeight: 23,
     textAlign: "center",
     marginTop: t.spacing.sm,
   },
-  slogan: { color: t.colors.coral, fontSize: 15, fontWeight: "600", marginTop: t.spacing.lg },
+  slogan: { marginTop: t.spacing.lg },
   button: { marginTop: t.spacing.lg, alignSelf: "stretch" },
 });

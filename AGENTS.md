@@ -73,9 +73,9 @@ Before designing or implementing any feature, read the relevant product and arch
 
 ## 6. Design Direction
 
-Sankofa must be designed **feature-by-feature and UI-by-UI** with high-readability standard sans-serif typography (**Inter** on web, native **Roboto / SF Pro** on mobile) and a unified, uncluttered vertical-swipe (Reels/TikTok) feel on mobile. Do **not** copy the old non-technical PDF mockups or serif layouts.
+Sankofa must be designed **feature-by-feature and UI-by-UI** with the Brand Guide v1.3 typography (**Poppins** for headlines and titles, **Inter** for body text and labels, **ADLaM Display** for the logotype only) and a unified, uncluttered vertical-swipe (Reels/TikTok) feel on mobile. Do **not** copy the old non-technical PDF mockups or serif layouts.
 
-- **Palette direction:** Navy `#14213D`, Coral `#FF6F61`, Mint `#3EB489`, Off-white `#F7F7F5`, Light grey `#E9E9E6`, Charcoal `#2B2B2B`, Error red `#D64545` (subject to refinement per feature).
+- **Palette (Brand Guide v1.3):** Navy `#0B1F3A`, Coral `#FF6F61`, Mint `#3EB489`, Cream `#F4F1EA`, White `#FFFFFF`. Coral and mint fail 4.5:1 as text on cream/white, so use them as text only on navy; on light surfaces use the darker text tokens in `apps/mobile/src/theme/tokens.ts`. Coral buttons take navy labels.
 - **Avoid:** Crowded screens, excessive cards, decorative clutter, random icons, gratuitous gradients, glow effects, overly complex dashboards, and generic AI-generated layouts.
 - **Accessibility:** Minimum 4.5:1 contrast ratio, 44x44 tap targets, scalable typography, and captions on video.
 

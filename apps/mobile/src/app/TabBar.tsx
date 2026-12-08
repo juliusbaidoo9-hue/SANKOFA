@@ -43,7 +43,7 @@ const styles = StyleSheet.create({
     paddingTop: t.spacing.xs,
   },
   tab: { flex: 1, minHeight: 48, alignItems: "center", justifyContent: "center" },
-  label: { color: t.colors.mutedOnNavy, fontSize: 15, fontWeight: "600" },
+  label: { fontFamily: t.fonts.label, color: t.colors.mutedOnNavy, fontSize: 15 },
   active: { color: t.colors.white },
   dot: { width: 5, height: 5, borderRadius: 3, marginTop: 4, backgroundColor: "transparent" },
 });

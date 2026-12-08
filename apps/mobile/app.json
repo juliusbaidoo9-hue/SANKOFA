@@ -7,14 +7,19 @@
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "splash": {
-      "backgroundColor": "#14213D"
+      "image": "./assets/logo-mark.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0B1F3A"
     },
     "android": {
       "package": "com.sankofa.app",
       "adaptiveIcon": {
-        "backgroundColor": "#14213D"
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0B1F3A"
       },
-      "permissions": ["POST_NOTIFICATIONS"]
+      "permissions": [
+        "POST_NOTIFICATIONS"
+      ]
     },
     "ios": {
       "bundleIdentifier": "com.sankofa.app",
@@ -24,9 +29,11 @@
       [
         "expo-notifications",
         {
-          "color": "#14213D"
+          "color": "#0B1F3A"
         }
-      ]
-    ]
+      ],
+      "expo-font"
+    ],
+    "icon": "./assets/icon.png"
   }
 }

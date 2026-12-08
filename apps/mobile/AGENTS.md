@@ -25,7 +25,7 @@
 - Place screens and feature logic under `src/features/<feature>/`.
 - **Unified Vertical-Swipe UX:** Keep both video content and interactive business/learning units inside the same seamless, full-screen Reels/TikTok-style vertical swipe flow. Avoid crowded layouts, dense multi-card dashboards, or jarring mode switches that make interactive flows feel like a separate app.
 - Route all backend HTTP requests through `src/services/api/` targeting `/api/v1` endpoints.
-- Keep design tokens centralised in `src/theme/` (Navy `#14213D`, Coral `#FF6F61`, Mint `#3EB489`, Off-white `#F7F7F5`, Light grey `#E9E9E6`, Charcoal `#2B2B2B`, Error red `#D64545`; 8pt grid).
+- Keep design tokens centralised in `src/theme/` (Brand Guide v1.3: Navy `#0B1F3A`, Coral `#FF6F61`, Mint `#3EB489`, Cream `#F4F1EA`, White; Poppins / Inter / ADLaM Display via `src/theme/fonts.ts`; 8pt grid).
 - Always use `SafeAreaProvider` / `SafeAreaView` and cross-platform layout patterns so future iOS builds work cleanly.
 
 ---

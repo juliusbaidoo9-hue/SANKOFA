@@ -13,9 +13,13 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@expo-google-fonts/adlam-display": "^0.4.0",
+    "@expo-google-fonts/inter": "^0.4.2",
+    "@expo-google-fonts/poppins": "^0.4.1",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@sankofa/contracts": "workspace:*",
     "expo": "^58.1.1",
+    "expo-font": "~58.0.12",
     "expo-notifications": "~58.1.11",
     "expo-secure-store": "~58.0.3",
     "expo-status-bar": "^58.0.5",

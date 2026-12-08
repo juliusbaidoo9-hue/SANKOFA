@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
     minHeight: 48,
   },
   back: { minWidth: 64, minHeight: 44, justifyContent: "center" },
-  backText: { color: t.colors.offWhite, fontSize: 16, fontWeight: "600" },
-  title: { color: t.colors.white, fontSize: 18, fontWeight: "700" },
+  backText: { fontFamily: t.fonts.label, color: t.colors.offWhite, fontSize: 16 },
+  title: { fontFamily: t.fonts.title, color: t.colors.white, fontSize: 18 },
   list: { flex: 1 },
 });

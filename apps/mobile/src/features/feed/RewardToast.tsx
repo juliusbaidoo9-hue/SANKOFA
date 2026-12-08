@@ -30,5 +30,5 @@ const styles = StyleSheet.create({
     paddingVertical: t.spacing.xs,
     maxWidth: "90%",
   },
-  text: { color: "#0B2A1E", fontWeight: "700", fontSize: 15, textAlign: "center" },
+  text: { fontFamily: t.fonts.title, color: "#0B2A1E", fontSize: 15, textAlign: "center" },
 });

@@ -95,12 +95,13 @@ const styles = StyleSheet.create({
     backgroundColor: t.colors.offWhite,
   },
   errorTitle: {
+    fontFamily: t.fonts.title,
     fontSize: t.typography.h2,
-    fontWeight: "700",
     color: t.colors.navy,
     textAlign: "center",
   },
   errorBody: {
+    fontFamily: t.fonts.body,
     fontSize: 16,
     color: t.colors.charcoal,
     textAlign: "center",
