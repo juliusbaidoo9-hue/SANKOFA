@@ -1,3 +1,56 @@
+import {
+  CardInteractionResponseSchema,
+  CompleteCardRequestSchema,
+  CompleteCardResponseSchema,
+  FeedResponseSchema,
+  CardResponseSchema,
+  GamificationSummaryResponseSchema,
+  MeResponseSchema,
+  QuizAnswerResponseSchema,
+  SavedCardsResponseSchema,
+  SubmitQuizAnswerRequestSchema,
+  UpdateCardInteractionRequestSchema,
+  UpdateProfileRequestSchema,
+} from "@sankofa/contracts";
+import type { ZodTypeAny } from "zod";
+import { zodToJsonSchema } from "zod-to-json-schema";
+
+/** Converts a shared Zod contract into an OpenAPI 3.1-compatible JSON schema. */
+function fromZod(schema: ZodTypeAny) {
+  const json = zodToJsonSchema(schema, {
+    target: "openApi3",
+    $refStrategy: "none",
+  }) as Record<string, unknown>;
+  delete json.$schema;
+  return json;
+}
+
+const json = (schema: unknown) => ({ "application/json": { schema } });
+const ref = (name: string) => ({ $ref: `#/components/schemas/${name}` });
+const errorResponses = (codes: string[]) =>
+  Object.fromEntries(
+    codes.map((code) => [
+      code,
+      {
+        description:
+          {
+            "400": "Validation failed",
+            "401": "Missing, invalid or expired Firebase ID token",
+            "403": "Account inactive or not allowed",
+            "404": "Not found or not published",
+            "409": "Concurrent duplicate submission",
+          }[code] ?? "Error",
+        content: json(ref("ApiErrorResponse")),
+      },
+    ]),
+  );
+const uuidPath = (name: string) => ({
+  name,
+  in: "path",
+  required: true,
+  schema: { type: "string", format: "uuid" },
+});
+
 /**
  * Sankofa OpenAPI 3.1 Specification.
  *
@@ -87,6 +140,18 @@ export function buildOpenApiSpec(serverUrl = "/api/v1") {
             data: { $ref: "#/components/schemas/HealthStatus" },
           },
         },
+        MeResponse: fromZod(MeResponseSchema),
+        UpdateProfileRequest: fromZod(UpdateProfileRequestSchema),
+        GamificationSummaryResponse: fromZod(GamificationSummaryResponseSchema),
+        FeedResponse: fromZod(FeedResponseSchema),
+        CardResponse: fromZod(CardResponseSchema),
+        SavedCardsResponse: fromZod(SavedCardsResponseSchema),
+        CompleteCardRequest: fromZod(CompleteCardRequestSchema),
+        CompleteCardResponse: fromZod(CompleteCardResponseSchema),
+        UpdateCardInteractionRequest: fromZod(UpdateCardInteractionRequestSchema),
+        CardInteractionResponse: fromZod(CardInteractionResponseSchema),
+        SubmitQuizAnswerRequest: fromZod(SubmitQuizAnswerRequestSchema),
+        QuizAnswerResponse: fromZod(QuizAnswerResponseSchema),
       },
     },
     paths: {
@@ -121,6 +186,147 @@ export function buildOpenApiSpec(serverUrl = "/api/v1") {
                 },
               },
             },
+          },
+        },
+      },
+      "/auth/session": {
+        post: {
+          tags: ["Auth"],
+          summary: "Start a session",
+          description:
+            "Verifies the Firebase ID token and creates the Sankofa user on first sign-in. Call after every Firebase sign-in.",
+          security: [{ BearerAuth: [] }],
+          responses: {
+            "200": { description: "Existing learner", content: json(ref("MeResponse")) },
+            "201": {
+              description: "Learner created on first sign-in",
+              content: json(ref("MeResponse")),
+            },
+            ...errorResponses(["401", "403"]),
+          },
+        },
+      },
+      "/me": {
+        get: {
+          tags: ["Users"],
+          summary: "Get my profile, level, XP and streak",
+          security: [{ BearerAuth: [] }],
+          responses: {
+            "200": { description: "OK", content: json(ref("MeResponse")) },
+            ...errorResponses(["401", "403"]),
+          },
+        },
+      },
+      "/me/profile": {
+        patch: {
+          tags: ["Users"],
+          summary: "Save onboarding answers and preferences",
+          description:
+            "Partial update. Send `completeOnboarding: true` on the last step; it needs firstName, worlds and dailyGoalMinutes.",
+          security: [{ BearerAuth: [] }],
+          requestBody: { required: true, content: json(ref("UpdateProfileRequest")) },
+          responses: {
+            "200": { description: "Updated", content: json(ref("MeResponse")) },
+            ...errorResponses(["400", "401", "403"]),
+          },
+        },
+      },
+      "/me/gamification": {
+        get: {
+          tags: ["Gamification"],
+          summary: "Get XP, level, streak and today's goal",
+          security: [{ BearerAuth: [] }],
+          responses: {
+            "200": { description: "OK", content: json(ref("GamificationSummaryResponse")) },
+            ...errorResponses(["401", "403"]),
+          },
+        },
+      },
+      "/me/saved": {
+        get: {
+          tags: ["Feed"],
+          summary: "List my saved cards",
+          security: [{ BearerAuth: [] }],
+          responses: {
+            "200": { description: "OK", content: json(ref("SavedCardsResponse")) },
+            ...errorResponses(["401", "403"]),
+          },
+        },
+      },
+      "/feed": {
+        get: {
+          tags: ["Feed"],
+          summary: "Get my personalised feed (10 cards per page)",
+          description:
+            "Fresh cards in the learner's worlds and industry first. When they run out, `caughtUp` becomes true and evergreen cards follow.",
+          security: [{ BearerAuth: [] }],
+          parameters: [
+            { name: "cursor", in: "query", required: false, schema: { type: "string" } },
+          ],
+          responses: {
+            "200": { description: "OK", content: json(ref("FeedResponse")) },
+            ...errorResponses(["400", "401", "403"]),
+          },
+        },
+      },
+      "/feed/preview": {
+        get: {
+          tags: ["Feed"],
+          summary: "Guest preview (3 cards, no sign-in)",
+          responses: { "200": { description: "OK", content: json(ref("FeedResponse")) } },
+        },
+      },
+      "/onboarding/first-win": {
+        get: {
+          tags: ["Feed"],
+          summary: "Get the onboarding first-win card",
+          security: [{ BearerAuth: [] }],
+          responses: {
+            "200": { description: "OK", content: json(ref("CardResponse")) },
+            ...errorResponses(["401", "403", "404"]),
+          },
+        },
+      },
+      "/cards/{cardId}/complete": {
+        post: {
+          tags: ["Gamification"],
+          summary: "Finish a card and collect XP",
+          description:
+            "Idempotent. Skill Bite +10 XP, 'What would you do?' +15 XP (send choiceIndex). Counts towards the daily goal (+20 XP when met) and streak.",
+          security: [{ BearerAuth: [] }],
+          parameters: [uuidPath("cardId")],
+          requestBody: { required: false, content: json(ref("CompleteCardRequest")) },
+          responses: {
+            "200": { description: "OK", content: json(ref("CompleteCardResponse")) },
+            ...errorResponses(["400", "401", "403", "404"]),
+          },
+        },
+      },
+      "/cards/{cardId}/interaction": {
+        put: {
+          tags: ["Feed"],
+          summary: "Like or save a card",
+          security: [{ BearerAuth: [] }],
+          parameters: [uuidPath("cardId")],
+          requestBody: { required: true, content: json(ref("UpdateCardInteractionRequest")) },
+          responses: {
+            "200": { description: "OK", content: json(ref("CardInteractionResponse")) },
+            ...errorResponses(["400", "401", "403", "404"]),
+          },
+        },
+      },
+      "/quiz-questions/{questionId}/answers": {
+        post: {
+          tags: ["Quizzes"],
+          summary: "Answer a quiz question",
+          description:
+            "+10 XP when right on the first try, +5 when right later. The correct answer and explanation are revealed once answered correctly.",
+          security: [{ BearerAuth: [] }],
+          parameters: [uuidPath("questionId")],
+          requestBody: { required: true, content: json(ref("SubmitQuizAnswerRequest")) },
+          responses: {
+            "200": { description: "Graded", content: json(ref("QuizAnswerResponse")) },
+            ...errorResponses(["400", "401", "403", "404", "409"]),
           },
         },
       },

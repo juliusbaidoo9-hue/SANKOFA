@@ -1,0 +1,28 @@
+import { describe, expect, it } from "vitest";
+import { buildOpenApiSpec } from "./spec";
+
+describe("OpenAPI spec", () => {
+  it("documents every learner endpoint and resolves every schema ref", () => {
+    const spec = buildOpenApiSpec();
+    for (const path of [
+      "/health",
+      "/auth/session",
+      "/me",
+      "/me/profile",
+      "/me/gamification",
+      "/me/saved",
+      "/feed",
+      "/feed/preview",
+      "/onboarding/first-win",
+      "/cards/{cardId}/complete",
+      "/cards/{cardId}/interaction",
+      "/quiz-questions/{questionId}/answers",
+    ]) {
+      expect(spec.paths).toHaveProperty([path]);
+    }
+    const refs = JSON.stringify(spec).match(/#\/components\/schemas\/[A-Za-z]+/g) ?? [];
+    for (const r of refs) {
+      expect(spec.components.schemas).toHaveProperty([r.split("/").pop()!]);
+    }
+  });
+});

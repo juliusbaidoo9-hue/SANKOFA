@@ -1,23 +1,19 @@
-// Sankofa — Foundational PostgreSQL Schema (Supabase-hosted PostgreSQL)
+// Sankofa — PostgreSQL Schema (Supabase-hosted PostgreSQL)
 //
 // Design principles:
 // 1. PostgreSQL is the sole source of truth for Sankofa application data.
 // 2. Authentication identity (AuthIdentity, linked via unique firebaseUid) is
 //    explicitly separated from application User and UserProfile records.
-// 3. Only clearly justified foundational identity/profile models are defined
-//    during bootstrap. Content, Feed, Quizzes, Progress, Gamification, and
-//    AuditLog models will be added via reviewed Prisma migrations as Phase 1
-//    features are implemented.
+// 3. Gamification uses an append-only XP ledger (xp_events) plus a materialised
+//    GamificationProfile for fast reads; both are written in one transaction.
+// 4. Card bodies are type-specific JSON validated by @sankofa/contracts Zod
+//    schemas on every write and read. Quiz answers live in their own table so
+//    correct answers are never serialised to learners by accident.
 //
-// Unresolved schema decisions (to confirm before first production migration):
-// - Whether phoneNumber should be unique across AuthIdentity rows (multiple
-//   providers vs single phone-first identity).
-// - Exact enum vs reference-table representation for industries, business stages,
-//   and team sizes from onboarding Step 6.
-// - Whether XP/streak state uses an immutable ledger table plus materialised
-//   counters on UserProfile or a dedicated GamificationProfile table.
-// - Soft-delete retention window details for Ghana Data Protection Act
-//   30-day account deletion compliance.
+// Still open (confirm before first production migration):
+// - Whether phoneNumber should be unique across AuthIdentity rows.
+// - Soft-delete retention details for the Ghana Data Protection Act 30-day
+//   account deletion SLA.
 
 generator client {
   provider = "prisma-client-js"
@@ -46,8 +42,13 @@ model User {
   updatedAt DateTime  @updatedAt @map("updated_at")
   deletedAt DateTime? @map("deleted_at")
 
-  authIdentities AuthIdentity[]
-  profile        UserProfile?
+  authIdentities   AuthIdentity[]
+  profile          UserProfile?
+  gamification     GamificationProfile?
+  xpEvents         XpEvent[]
+  dailyActivities  DailyActivity[]
+  cardInteractions CardInteraction[]
+  quizAttempts     QuizAttempt[]
 
   @@map("users")
 }
@@ -56,7 +57,7 @@ model AuthIdentity {
   id          String   @id @default(uuid()) @db.Uuid
   userId      String   @map("user_id") @db.Uuid
   firebaseUid String   @unique @map("firebase_uid")
-  provider    String   // e.g. "phone", "google.com", "apple.com", "password"
+  provider    String // e.g. "phone", "google.com", "apple.com", "password"
   email       String?
   phoneNumber String?  @map("phone_number")
   createdAt   DateTime @default(now()) @map("created_at")
@@ -69,18 +70,220 @@ model AuthIdentity {
 }
 
 model UserProfile {
-  id               String   @id @default(uuid()) @db.Uuid
-  userId           String   @unique @map("user_id") @db.Uuid
-  firstName        String?  @map("first_name")
-  avatarUrl        String?  @map("avatar_url")
-  country          String?
-  city             String?
-  dailyGoalMinutes Int?     @map("daily_goal_minutes") // Spec onboarding: 5, 10, or 15
-  reminderTime     String?  @map("reminder_time") // Local HH:mm preference
-  createdAt        DateTime @default(now()) @map("created_at")
-  updatedAt        DateTime @updatedAt @map("updated_at")
+  id                    String         @id @default(uuid()) @db.Uuid
+  userId                String         @unique @map("user_id") @db.Uuid
+  firstName             String?        @map("first_name")
+  avatarUrl             String?        @map("avatar_url")
+  country               String?
+  city                  String?
+  dailyGoalMinutes      Int?           @map("daily_goal_minutes") // Spec onboarding: 5, 10, or 15
+  reminderTime          String?        @map("reminder_time") // Local HH:mm preference
+  timeZone              String         @default("Africa/Accra") @map("time_zone") // IANA zone for streak days
+  worlds                World[]        @default([BUSINESS])
+  industry              Industry?
+  businessStage         BusinessStage? @map("business_stage")
+  teamSize              TeamSize?      @map("team_size")
+  onboardingCompletedAt DateTime?      @map("onboarding_completed_at")
+  createdAt             DateTime       @default(now()) @map("created_at")
+  updatedAt             DateTime       @updatedAt @map("updated_at")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("user_profiles")
+}
+
+enum World {
+  BUSINESS
+  INVESTMENT_BANKING
+  MEDICINE
+  ENGINEERING
+  LAW
+  AGRICULTURE
+}
+
+enum Industry {
+  FOOD_HOSPITALITY
+  RETAIL
+  SERVICES
+  MANUFACTURING
+  AGRICULTURE
+  TECH
+  OTHER
+}
+
+enum BusinessStage {
+  IDEA
+  STARTING
+  RUNNING
+  GROWING
+}
+
+enum TeamSize {
+  SOLO
+  TWO_TO_FIVE
+  SIX_TO_TWENTY
+  TWENTY_PLUS
+}
+
+enum CardType {
+  DAILY_PULSE
+  SKILL_BITE
+  FRAMEWORK
+  QUIZ
+  DILEMMA
+  STORY_TRAILER
+}
+
+enum ContentStatus {
+  DRAFT
+  IN_REVIEW
+  APPROVED
+  SCHEDULED
+  PUBLISHED
+  ARCHIVED
+}
+
+enum XpReason {
+  SKILL_BITE_COMPLETED
+  QUIZ_CORRECT
+  QUIZ_CORRECT_FIRST_TRY
+  DILEMMA_ANSWERED
+  DAILY_GOAL_MET
+}
+
+/// One swipeable feed card. `body` is validated against the Zod schema for `type`.
+model ContentCard {
+  id               String        @id @default(uuid()) @db.Uuid
+  type             CardType
+  status           ContentStatus @default(DRAFT)
+  title            String
+  body             Json
+  worlds           World[]
+  /// Empty means relevant to every industry.
+  industries       Industry[]
+  estimatedSeconds Int           @default(60) @map("estimated_seconds")
+  sourceName       String?       @map("source_name")
+  sourceUrl        String?       @map("source_url")
+  disclaimer       String?
+  /// Served after fresh cards run out ("You're all caught up").
+  isEvergreen      Boolean       @default(false) @map("is_evergreen")
+  /// Used for onboarding step 9 ("First win").
+  isFirstWin       Boolean       @default(false) @map("is_first_win")
+  publishedAt      DateTime?     @map("published_at")
+  createdAt        DateTime      @default(now()) @map("created_at")
+  updatedAt        DateTime      @updatedAt @map("updated_at")
+
+  questions    QuizQuestion[]
+  interactions CardInteraction[]
+
+  @@index([status, publishedAt(sort: Desc), id])
+  @@index([status, isEvergreen])
+  @@map("content_cards")
+}
+
+model QuizQuestion {
+  id           String   @id @default(uuid()) @db.Uuid
+  cardId       String   @map("card_id") @db.Uuid
+  position     Int      @default(0)
+  prompt       String
+  options      String[]
+  correctIndex Int      @map("correct_index")
+  explanation  String
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  card     ContentCard   @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  attempts QuizAttempt[]
+
+  @@index([cardId, position])
+  @@map("quiz_questions")
+}
+
+model QuizAttempt {
+  id            String   @id @default(uuid()) @db.Uuid
+  userId        String   @map("user_id") @db.Uuid
+  questionId    String   @map("question_id") @db.Uuid
+  selectedIndex Int      @map("selected_index")
+  isCorrect     Boolean  @map("is_correct")
+  attemptNumber Int      @map("attempt_number")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  user     User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question QuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, questionId, attemptNumber])
+  @@map("quiz_attempts")
+}
+
+/// Per-user state for a card: like, save, completion.
+model CardInteraction {
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  cardId      String    @map("card_id") @db.Uuid
+  liked       Boolean   @default(false)
+  saved       Boolean   @default(false)
+  savedAt     DateTime? @map("saved_at")
+  completedAt DateTime? @map("completed_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  user User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  card ContentCard @relation(fields: [cardId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, cardId])
+  @@index([userId, saved])
+  @@map("card_interactions")
+}
+
+/// Append-only XP ledger. (userId, sourceKey) makes each award idempotent.
+model XpEvent {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  reason    XpReason
+  amount    Int
+  /// Idempotency key, e.g. "card:<id>", "quiz:<id>", "daily-goal:<YYYY-MM-DD>".
+  sourceKey String   @map("source_key")
+  localDate String   @map("local_date") // YYYY-MM-DD in the user's time zone
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, sourceKey])
+  @@index([userId, localDate])
+  @@map("xp_events")
+}
+
+/// Materialised gamification counters, updated with every XpEvent/activity.
+model GamificationProfile {
+  id             String   @id @default(uuid()) @db.Uuid
+  userId         String   @unique @map("user_id") @db.Uuid
+  totalXp        Int      @default(0) @map("total_xp")
+  currentStreak  Int      @default(0) @map("current_streak")
+  longestStreak  Int      @default(0) @map("longest_streak")
+  lastActiveDate String?  @map("last_active_date") // YYYY-MM-DD local
+  /// ISO week (e.g. 2026-W50) in which the weekly free freeze was last used.
+  freezeUsedWeek String?  @map("freeze_used_week")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("gamification_profiles")
+}
+
+/// Per-day learning totals in the user's local calendar, for the daily goal.
+model DailyActivity {
+  id             String   @id @default(uuid()) @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  localDate      String   @map("local_date")
+  secondsLearned Int      @default(0) @map("seconds_learned")
+  xpEarned       Int      @default(0) @map("xp_earned")
+  goalMet        Boolean  @default(false) @map("goal_met")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, localDate])
+  @@map("daily_activities")
 }
