@@ -2,7 +2,7 @@
   "name": "sankofa",
   "private": true,
   "version": "0.1.0",
-  "description": "Sankofa monorepo — An MBA in your pocket.",
+  "description": "Sankofa monorepo — Learn it. Build it. Your pocket MBA.",
   "packageManager": "pnpm@11.16.0",
   "engines": {
     "node": ">=20.0.0",

@@ -28,7 +28,7 @@ Before designing or implementing any feature, read the relevant product and arch
 
 ## 2. Product Context
 
-**Sankofa** (*"An MBA in your pocket. Scroll smarter, build your business."*) is a free, social-media-style business learning platform focused initially on Ghanaian and African SME owners and entrepreneurs.
+**Sankofa** (*"Learn it. Build it. Your pocket MBA."*) is a free, social-media-style business learning platform focused initially on Ghanaian and African SME owners and entrepreneurs.
 
 - **Strict phase discipline:** Do not silently pull Phase 2/3 features (Series video player, full Learn tracks, Business Simulator, Anonymous Forum, AI Coach chat, Sankofa Weekly, Live Quiz Battles, Virtual Portfolio, iOS launch) into Phase 1 (MVP) unless explicitly instructed.
 - **Editorial integrity:** All content must use original wording, credit sources, avoid copying copyrighted business cases, use verified public facts about living people, and display educational disclaimers on finance/investment material.

@@ -6,7 +6,7 @@
 
 ## 1. Product Vision & Positioning
 
-**Positioning:** *"An MBA in your pocket. Scroll smarter, build your business."*
+**Slogan:** *"Learn it. Build it. Your pocket MBA."* *(founder decision, 2026-12-08; replaces the earlier "An MBA in your pocket. Scroll smarter, build your business.")*
 
 Sankofa is a free, social-media-style business learning platform designed to replace idle social-media scrolling with short, entertaining, credible business learning grounded in African context.
 
@@ -52,6 +52,7 @@ Sankofa is organised around five bottom navigation tabs plus global elements:
 - Top bar with the Sankofa wordmark, streak indicator, search icon, and notifications bell.
 - **AI Business Coach** entry point ("Ask coach") available on every card, episode, and lesson, as a dedicated chat in `Me`, and as the instant first reply in the Anonymous Forum.
 - **Sankofa Weekly (Magazine):** Weekly Monday digital magazine (*Cover story deep dive*, *Business moves this week*, *News and what it means for you*, *Founder interview*, *Framework of the week*, *Numbers to know*).
+- **Event Alerts (planned, see roadmap):** Push notifications to all users whenever a business programme happens in Ghana, such as a conference, seminar, or workshop, with an in-app event detail card.
 - **Admin Dashboard (CMS):** Internal web console for editors, moderators, and admins to manage content lifecycle, AI drafts inbox, Series, Learn tracks, quizzes, simulator parameters, forum moderation, expert verification, magazine issues, users/roles, and analytics.
 
 > **Important:** Not all product areas ship in Phase 1 (MVP). See [mvp-scope.md](./mvp-scope.md) and [roadmap.md](./roadmap.md) for strict phase boundaries.
@@ -85,10 +86,11 @@ Sankofa is organised around five bottom navigation tabs plus global elements:
   - **Light grey:** `#E9E9E6` — cards on light background, dividers
   - **Charcoal:** `#2B2B2B` — body text
   - **Error red:** `#D64545` — wrong answers and error states only
-- **Typography:** Clean, high-readability standard sans-serif typography throughout — **Inter** (with system sans-serif fallback) on web, and native **Roboto** (Android) / **SF Pro** (iOS) on mobile. *(Explicit founder override of the original PDF's Playfair Display / serif suggestion, which proved harder to read on screens.)* Scale: H1 28, H2 22, H3 18, body 15, caption 12, line height 1.4.
+- **Typography:** Clean, high-readability standard sans-serif typography throughout — **Inter** (with system sans-serif fallback) on web, and native **Roboto** (Android) / **SF Pro** (iOS) on mobile. *(Explicit founder override of the original PDF's Playfair Display / serif suggestion, which proved harder to read on screens. Re-confirmed by the founder on 2026-12-08 over the master document's "one classic font" note.)* Scale: H1 28, H2 22, H3 18, body 15, caption 12, line height 1.4.
 - **Layout & Spacing:** 8-point grid; 16px screen margins and card padding; 16px card radius, 12px button radius.
 - **Imagery:** Real documentary-style photography of African business people and places. No stock-looking, illustrated, or AI-generated imagery in the final product. Legend images must be licensed or public domain.
-- **Iconography & Logo:** Simple 24px single-stroke line icons; simplified Sankofa Adinkra symbol paired with the wordmark.
+- **Iconography:** Simple 24px single-stroke line icons.
+- **Logo (planned, founder direction 2026-12-08):** A simple, refined "play-button bird": the Sankofa bird looking back over its shoulder, with its body shaped as a play button and no legs. Paired with the Sankofa wordmark. Navy primary with coral/mint accents only (no gold). Final artwork is still to be produced.
 - **Motion:** Subtle 200–300 ms ease-out transitions; restrained celebratory micro-animation (mint burst) on correct answers and level-ups; no flashy effects, gratuitous gradients, or glow effects.
 - **Modes & Accessibility:** Light mode default, dark mode supported; minimum 4.5:1 contrast ratio; minimum 44x44 tap targets; captions on by default on all video; scalable text.
 

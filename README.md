@@ -1,6 +1,6 @@
 # Sankofa
 
-> **"An MBA in your pocket. Scroll smarter, build your business."**
+> **"Learn it. Build it. Your pocket MBA."**
 
 Sankofa is a social-media-style business learning platform focused initially on Ghanaian and African SME owners and entrepreneurs.
 
