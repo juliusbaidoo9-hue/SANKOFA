@@ -1,7 +1,13 @@
 /* Custom Sankofa theme overrides for Swagger UI */
 
 .sankofa-swagger-root .swagger-ui {
-  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family:
+    var(--font-sans),
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
   color: var(--sankofa-charcoal);
 }
 
@@ -11,7 +17,13 @@
 
 .sankofa-swagger-root .swagger-ui .info .title {
   color: var(--sankofa-navy);
-  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family:
+    var(--font-sans),
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
   font-weight: 700;
 }
 

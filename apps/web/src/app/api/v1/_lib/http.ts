@@ -1,7 +1,8 @@
+import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import type { z } from "zod";
 import { authenticateRequest, type AuthenticatedActor } from "@/modules/authentication";
-import { ValidationError } from "@/shared/errors/app-error";
+import { ConfigurationError, UnauthorizedError, ValidationError } from "@/shared/errors/app-error";
 import { toErrorResponse } from "@/shared/errors/http-error-mapper";
 import { parseSchema } from "@/shared/validation/parse-schema";
 
@@ -58,4 +59,20 @@ export function withPublic<C>(handler: (request: NextRequest, context: C) => Pro
       return toErrorResponse(error);
     }
   };
+}
+
+function secretMatches(given: string | null, expected: string): boolean {
+  if (!given) return false;
+  const a = Buffer.from(given);
+  const b = Buffer.from(expected);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+/** Checks `Authorization: Bearer <secret>` for internal job endpoints, in constant time. */
+export function assertInternalSecret(request: NextRequest, envName: string): void {
+  const secret = process.env[envName];
+  if (!secret) throw new ConfigurationError(`${envName} is not set.`);
+  const header = request.headers.get("authorization");
+  const token = header?.startsWith("Bearer ") ? header.slice(7) : null;
+  if (!secretMatches(token, secret)) throw new UnauthorizedError("Not allowed.");
 }

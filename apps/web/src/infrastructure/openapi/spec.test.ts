@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildOpenApiSpec } from "./spec";
 
 describe("OpenAPI spec", () => {
-  it("documents every learner endpoint and resolves every schema ref", () => {
+  it("documents every learner and admin endpoint and resolves every schema ref", () => {
     const spec = buildOpenApiSpec();
     for (const path of [
       "/health",
@@ -18,6 +18,13 @@ describe("OpenAPI spec", () => {
       "/cards/{cardId}/complete",
       "/cards/{cardId}/interaction",
       "/quiz-questions/{questionId}/answers",
+      "/admin/me",
+      "/admin/cards",
+      "/admin/cards/{cardId}",
+      "/admin/cards/{cardId}/transitions",
+      "/admin/cards/{cardId}/claims/{claimId}/verdict",
+      "/admin/cards/{cardId}/audit",
+      "/admin/quiz-questions",
     ]) {
       expect(spec.paths).toHaveProperty([path]);
     }

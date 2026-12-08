@@ -1,5 +1,13 @@
 import {
   AccountDeletionResponseSchema,
+  AdminCardInputSchema,
+  AdminCardListResponseSchema,
+  AdminCardResponseSchema,
+  AdminMeResponseSchema,
+  AdminQuizBankResponseSchema,
+  AuditHistoryResponseSchema,
+  ClaimVerdictRequestSchema,
+  EditorialTransitionRequestSchema,
   RequestAccountDeletionSchema,
   CardInteractionResponseSchema,
   CompleteCardRequestSchema,
@@ -156,6 +164,14 @@ export function buildOpenApiSpec(serverUrl = "/api/v1") {
         CardInteractionResponse: fromZod(CardInteractionResponseSchema),
         SubmitQuizAnswerRequest: fromZod(SubmitQuizAnswerRequestSchema),
         QuizAnswerResponse: fromZod(QuizAnswerResponseSchema),
+        AdminMeResponse: fromZod(AdminMeResponseSchema),
+        AdminCardInput: fromZod(AdminCardInputSchema),
+        AdminCardResponse: fromZod(AdminCardResponseSchema),
+        AdminCardListResponse: fromZod(AdminCardListResponseSchema),
+        EditorialTransitionRequest: fromZod(EditorialTransitionRequestSchema),
+        ClaimVerdictRequest: fromZod(ClaimVerdictRequestSchema),
+        AuditHistoryResponse: fromZod(AuditHistoryResponseSchema),
+        AdminQuizBankResponse: fromZod(AdminQuizBankResponseSchema),
       },
     },
     paths: {
@@ -348,6 +364,134 @@ export function buildOpenApiSpec(serverUrl = "/api/v1") {
           responses: {
             "200": { description: "Graded", content: json(ref("QuizAnswerResponse")) },
             ...errorResponses(["400", "401", "403", "404", "409"]),
+          },
+        },
+      },
+      "/admin/me": {
+        get: {
+          tags: ["Admin"],
+          summary: "Who is signed in to the CMS",
+          description: "Editors, moderators and admins only. `canEdit` is false for moderators.",
+          security: [{ BearerAuth: [] }],
+          responses: {
+            "200": { description: "OK", content: json(ref("AdminMeResponse")) },
+            ...errorResponses(["401", "403"]),
+          },
+        },
+      },
+      "/admin/cards": {
+        get: {
+          tags: ["Admin"],
+          summary: "List content (25 per page)",
+          description:
+            "Filter by status, type, origin (`AI` = the AI drafts inbox) and title search. Includes counts per status.",
+          security: [{ BearerAuth: [] }],
+          parameters: ["status", "type", "origin", "q", "page"].map((name) => ({
+            name,
+            in: "query",
+            required: false,
+            schema: { type: "string" },
+          })),
+          responses: {
+            "200": { description: "OK", content: json(ref("AdminCardListResponse")) },
+            ...errorResponses(["400", "401", "403"]),
+          },
+        },
+        post: {
+          tags: ["Admin"],
+          summary: "Create a card (as Draft)",
+          description: "Editors and admins. The body must match the card type.",
+          security: [{ BearerAuth: [] }],
+          requestBody: { required: true, content: json(ref("AdminCardInput")) },
+          responses: {
+            "201": { description: "Created", content: json(ref("AdminCardResponse")) },
+            ...errorResponses(["400", "401", "403"]),
+          },
+        },
+      },
+      "/admin/cards/{cardId}": {
+        get: {
+          tags: ["Admin"],
+          summary: "Get a card for editing",
+          description:
+            "Includes correct answers, facts to check, `readiness` (what blocks approval) and `allowedActions`.",
+          security: [{ BearerAuth: [] }],
+          parameters: [uuidPath("cardId")],
+          responses: {
+            "200": { description: "OK", content: json(ref("AdminCardResponse")) },
+            ...errorResponses(["400", "401", "403", "404"]),
+          },
+        },
+        put: {
+          tags: ["Admin"],
+          summary: "Save a card",
+          description:
+            "Replaces the card, its quiz questions and its facts. Only Draft and In review cards can be edited. A changed fact goes back to Unchecked.",
+          security: [{ BearerAuth: [] }],
+          parameters: [uuidPath("cardId")],
+          requestBody: { required: true, content: json(ref("AdminCardInput")) },
+          responses: {
+            "200": { description: "Saved", content: json(ref("AdminCardResponse")) },
+            ...errorResponses(["400", "401", "403", "404"]),
+          },
+        },
+      },
+      "/admin/cards/{cardId}/transitions": {
+        post: {
+          tags: ["Admin"],
+          summary: "Move a card through the workflow",
+          description:
+            "Draft → In review → Approved → Scheduled/Published. Approve, Schedule and Publish run the publish gate (editorial rules and fact-check). Request changes and Reject need a note. Schedule needs a future `publishAt`.",
+          security: [{ BearerAuth: [] }],
+          parameters: [uuidPath("cardId")],
+          requestBody: { required: true, content: json(ref("EditorialTransitionRequest")) },
+          responses: {
+            "200": { description: "Moved", content: json(ref("AdminCardResponse")) },
+            ...errorResponses(["400", "401", "403", "404"]),
+          },
+        },
+      },
+      "/admin/cards/{cardId}/claims/{claimId}/verdict": {
+        put: {
+          tags: ["Admin"],
+          summary: "Record a fact-check verdict",
+          description: "Numbers need 2 independent sources (different websites) to pass.",
+          security: [{ BearerAuth: [] }],
+          parameters: [uuidPath("cardId"), uuidPath("claimId")],
+          requestBody: { required: true, content: json(ref("ClaimVerdictRequest")) },
+          responses: {
+            "200": { description: "Recorded", content: json(ref("AdminCardResponse")) },
+            ...errorResponses(["400", "401", "403", "404"]),
+          },
+        },
+      },
+      "/admin/cards/{cardId}/audit": {
+        get: {
+          tags: ["Admin"],
+          summary: "Card history",
+          security: [{ BearerAuth: [] }],
+          parameters: [uuidPath("cardId")],
+          responses: {
+            "200": { description: "OK", content: json(ref("AuditHistoryResponse")) },
+            ...errorResponses(["400", "401", "403", "404"]),
+          },
+        },
+      },
+      "/admin/quiz-questions": {
+        get: {
+          tags: ["Admin"],
+          summary: "Quiz bank",
+          description: "Every quiz question with its card and first-try success rate.",
+          security: [{ BearerAuth: [] }],
+          parameters: ["q", "page"].map((name) => ({
+            name,
+            in: "query",
+            required: false,
+            schema: { type: "string" },
+          })),
+          responses: {
+            "200": { description: "OK", content: json(ref("AdminQuizBankResponse")) },
+            ...errorResponses(["400", "401", "403"]),
           },
         },
       },

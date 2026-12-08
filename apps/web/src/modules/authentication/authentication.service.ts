@@ -8,6 +8,7 @@ import {
 import type { AuthActor } from "@/shared/authorization/rbac";
 import { ForbiddenError } from "@/shared/errors/app-error";
 import { extractBearerToken } from "./bearer-token";
+import { resolveDevIdentity } from "./dev-auth";
 
 export interface AuthenticatedActor extends AuthActor {
   /** True when this request created the Sankofa user (first sign-in). */
@@ -72,6 +73,6 @@ export async function authenticateRequest(
   authorizationHeader: string | null,
 ): Promise<AuthenticatedActor> {
   const token = extractBearerToken(authorizationHeader);
-  const identity = await verifyFirebaseIdToken(token);
+  const identity = resolveDevIdentity(token) ?? (await verifyFirebaseIdToken(token));
   return resolveActorForIdentity(identity);
 }

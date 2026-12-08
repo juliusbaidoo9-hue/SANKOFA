@@ -2,11 +2,11 @@
 
 ## 1. Environment Strategy
 
-| Environment | Purpose | Hosting | Database |
-| :--- | :--- | :--- | :--- |
-| **Local** | Day-to-day development | Developer machine (`pnpm dev`) | Local PostgreSQL (Docker) or dedicated dev Supabase project |
-| **Staging** | Pre-release QA, migration dry-runs, mobile beta builds | Coolify (Docker) | Dedicated Staging Supabase PostgreSQL project |
-| **Production** | Live learners & editors | Coolify (Docker) | Production Supabase PostgreSQL project (daily backups enabled) |
+| Environment    | Purpose                                                | Hosting                        | Database                                                       |
+| :------------- | :----------------------------------------------------- | :----------------------------- | :------------------------------------------------------------- |
+| **Local**      | Day-to-day development                                 | Developer machine (`pnpm dev`) | Local PostgreSQL (Docker) or dedicated dev Supabase project    |
+| **Staging**    | Pre-release QA, migration dry-runs, mobile beta builds | Coolify (Docker)               | Dedicated Staging Supabase PostgreSQL project                  |
+| **Production** | Live learners & editors                                | Coolify (Docker)               | Production Supabase PostgreSQL project (daily backups enabled) |
 
 Never share a database or Firebase project between Staging and Production.
 
@@ -46,31 +46,37 @@ Prisma requires two connection strings when connecting to Supabase-hosted Postgr
 Copy `.env.example` from the repository root and configure the required values for each app:
 
 ### Server-Only (`apps/web`)
-| Variable | Required | Description |
-| :--- | :--- | :--- |
-| `NODE_ENV` | Yes | `development`, `test`, or `production` |
-| `DATABASE_URL` | Yes | Pooled PostgreSQL connection string for Prisma runtime |
-| `DIRECT_URL` | Yes | Direct PostgreSQL connection string for Prisma migrations |
-| `FIREBASE_PROJECT_ID` | Yes (for auth) | Firebase project ID used by Firebase Admin SDK |
-| `FIREBASE_CLIENT_EMAIL` | Yes (for auth) | Service account client email for Firebase Admin SDK |
-| `FIREBASE_PRIVATE_KEY` | Yes (for auth) | Service account private key (preserve `\n` escapes in env vars) |
-| `APP_BASE_URL` | Yes | Public base URL of `apps/web` (e.g. `http://localhost:3000`) |
+
+| Variable                  | Required       | Description                                                                                                                          |
+| :------------------------ | :------------- | :----------------------------------------------------------------------------------------------------------------------------------- |
+| `NODE_ENV`                | Yes            | `development`, `test`, or `production`                                                                                               |
+| `DATABASE_URL`            | Yes            | Pooled PostgreSQL connection string for Prisma runtime                                                                               |
+| `DIRECT_URL`              | Yes            | Direct PostgreSQL connection string for Prisma migrations                                                                            |
+| `FIREBASE_PROJECT_ID`     | Yes (for auth) | Firebase project ID used by Firebase Admin SDK                                                                                       |
+| `FIREBASE_CLIENT_EMAIL`   | Yes (for auth) | Service account client email for Firebase Admin SDK                                                                                  |
+| `FIREBASE_PRIVATE_KEY`    | Yes (for auth) | Service account private key (preserve `\n` escapes in env vars)                                                                      |
+| `APP_BASE_URL`            | Yes            | Public base URL of `apps/web` (e.g. `http://localhost:3000`)                                                                         |
+| `CONTENT_PIPELINE_SECRET` | For AI drafts  | Shared secret the AI content pipeline sends to `POST /api/v1/internal/ai-drafts`                                                     |
+| `DEV_AUTH_ENABLED`        | Local only     | `true` lets `Bearer dev:<email>` sign in without Firebase. Refused when `NODE_ENV=production`; never set it on staging or production |
 
 ### Public Web (`apps/web` — safe for browser)
-| Variable | Required | Description |
-| :--- | :--- | :--- |
-| `NEXT_PUBLIC_FIREBASE_API_KEY` | For Admin Login | Firebase Web SDK API key |
-| `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` | For Admin Login | Firebase Auth domain |
-| `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | For Admin Login | Firebase project ID |
+
+| Variable                           | Required        | Description                                                                              |
+| :--------------------------------- | :-------------- | :--------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_FIREBASE_API_KEY`     | For Admin Login | Firebase Web SDK API key                                                                 |
+| `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` | For Admin Login | Firebase Auth domain                                                                     |
+| `NEXT_PUBLIC_FIREBASE_PROJECT_ID`  | For Admin Login | Firebase project ID                                                                      |
+| `NEXT_PUBLIC_DEV_AUTH_ENABLED`     | Local only      | `true` shows the email-only developer sign-in on `/admin` (pair with `DEV_AUTH_ENABLED`) |
 
 ### Mobile (`apps/mobile` — safe for client bundle)
-| Variable | Required | Description |
-| :--- | :--- | :--- |
-| `EXPO_PUBLIC_API_BASE_URL` | Yes | Base URL of the `/api/v1` backend (e.g. `http://10.0.2.2:3000/api/v1` for Android emulator) |
-| `EXPO_PUBLIC_FIREBASE_API_KEY` | For Mobile Auth | Firebase client API key |
-| `EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN` | For Mobile Auth | Firebase Auth domain |
-| `EXPO_PUBLIC_FIREBASE_PROJECT_ID` | For Mobile Auth | Firebase project ID |
-| `EXPO_PUBLIC_FIREBASE_APP_ID` | For Mobile Auth | Firebase app ID |
+
+| Variable                           | Required        | Description                                                                                 |
+| :--------------------------------- | :-------------- | :------------------------------------------------------------------------------------------ |
+| `EXPO_PUBLIC_API_BASE_URL`         | Yes             | Base URL of the `/api/v1` backend (e.g. `http://10.0.2.2:3000/api/v1` for Android emulator) |
+| `EXPO_PUBLIC_FIREBASE_API_KEY`     | For Mobile Auth | Firebase client API key                                                                     |
+| `EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN` | For Mobile Auth | Firebase Auth domain                                                                        |
+| `EXPO_PUBLIC_FIREBASE_PROJECT_ID`  | For Mobile Auth | Firebase project ID                                                                         |
+| `EXPO_PUBLIC_FIREBASE_APP_ID`      | For Mobile Auth | Firebase app ID                                                                             |
 
 ---
 
@@ -80,3 +86,13 @@ Copy `.env.example` from the repository root and configure the required values f
 - Configure all production secrets inside Coolify's environment variable manager (never bake `.env` into Docker images).
 - Run `pnpm --filter @sankofa/web prisma:migrate:deploy` as a release/pre-deploy step before switching traffic to a new container.
 - Point Coolify's health check at `GET /api/v1/health`.
+
+---
+
+## 5. Using the Admin CMS locally (before Firebase is set up)
+
+1. Set `DEV_AUTH_ENABLED=true` and `NEXT_PUBLIC_DEV_AUTH_ENABLED=true` in `apps/web/.env.local`.
+2. `pnpm --filter @sankofa/web dev`, open `http://localhost:3000/admin` and sign in with any email.
+3. Give that email a CMS role: `pnpm --filter @sankofa/web admin:grant-role -- you@example.com ADMIN`.
+4. Reload. To try the AI drafts inbox, set `CONTENT_PIPELINE_SECRET` and post a draft to
+   `/api/v1/internal/ai-drafts` (request shape: `AiDraftInputSchema` in `@sankofa/contracts`).
