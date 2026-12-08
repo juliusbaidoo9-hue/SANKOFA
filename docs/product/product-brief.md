@@ -77,15 +77,15 @@ Sankofa is organised around five bottom navigation tabs plus global elements:
 > **Founder Override:** Do **not** follow the UI mockups or serif typography from the original PDFs. Every screen will be designed thoughtfully, feature-by-feature and UI-by-UI, prioritising readability, low crowding, and a unified vertical-swipe mobile experience.
 
 - **Aesthetic:** Editorial, clean, premium, human, African-contextual without relying on clichés, low visual noise.
-- **Suggested colour tokens** *(final hex values remain an open team decision)*:
-  - **Navy (Primary):** `#14213D` — headers, navigation, primary text on light
-  - **Coral (Accent 1):** `#FF6F61` — primary buttons, highlights, streak, active tab
-  - **Mint (Accent 2):** `#3EB489` — progress bars, correct answers, success states
-  - **Off-white:** `#F7F7F5` — main light background
-  - **Light grey:** `#E9E9E6` — cards on light background, dividers
-  - **Charcoal:** `#2B2B2B` — body text
-  - **Error red:** `#D64545` — wrong answers and error states only
-- **Typography:** Clean, high-readability standard sans-serif typography throughout — **Inter** (with system sans-serif fallback) on web, and native **Roboto** (Android) / **SF Pro** (iOS) on mobile. *(Explicit founder override of the original PDF's Playfair Display / serif suggestion, which proved harder to read on screens.)* Scale: H1 28, H2 22, H3 18, body 15, caption 12, line height 1.4.
+- **Colour tokens (Brand Guide v1.3):**
+  - **Navy (Primary):** `#0B1F3A` — headers, navigation, primary text on light, splash and icon background
+  - **Coral (Accent 1):** `#FF6F61` — primary buttons (navy labels), highlights, streak, slogan line 1 on navy
+  - **Mint (Accent 2):** `#3EB489` — progress bars, correct answers, slogan line 2 on navy
+  - **Cream:** `#F4F1EA` — main light background
+  - **White:** `#FFFFFF` — cards on cream
+  - Coral and mint are below 4.5:1 as text on cream/white; light surfaces use darker text variants (see `apps/mobile/src/theme/tokens.ts`).
+- **Typography (Brand Guide v1.3):** **Poppins** (ExtraBold headlines, Bold titles), **Inter** (Regular body, Medium labels), **ADLaM Display** for the logotype only. All are open-licence Google Fonts. *(Supersedes the earlier Inter / Roboto / SF Pro decision.)* Scale: H1 32, H2 24, H3 18, body 16, caption 13.
+- **Slogan lockup:** "Learn it. Build it." (coral) over "YOUR POCKET MBA" (mint caps), shown on navy.
 - **Layout & Spacing:** 8-point grid; 16px screen margins and card padding; 16px card radius, 12px button radius.
 - **Imagery:** Real documentary-style photography of African business people and places. No stock-looking, illustrated, or AI-generated imagery in the final product. Legend images must be licensed or public domain.
 - **Iconography & Logo:** Simple 24px single-stroke line icons; simplified Sankofa Adinkra symbol paired with the wordmark.
