@@ -1,0 +1,42 @@
+{
+  "name": "@sankofa/web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sankofa Next.js Admin CMS and modular /api/v1 REST backend.",
+  "scripts": {
+    "dev": "next dev --turbopack",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "prisma:generate": "prisma generate",
+    "prisma:validate": "prisma validate",
+    "prisma:migrate:dev": "prisma migrate dev",
+    "prisma:migrate:deploy": "prisma migrate deploy"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.6.0",
+    "@sankofa/contracts": "workspace:*",
+    "firebase-admin": "^13.2.0",
+    "next": "^15.3.1",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "server-only": "^0.0.1",
+    "swagger-ui-dist": "^5.36.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.3.1",
+    "@sankofa/config": "workspace:*",
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@types/swagger-ui-dist": "^3.30.6",
+    "eslint": "^9.24.0",
+    "eslint-config-next": "^15.3.1",
+    "prisma": "^6.6.0",
+    "typescript": "^5.8.2",
+    "vitest": "^3.1.1"
+  }
+}

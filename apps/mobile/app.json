@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "Sankofa",
+    "slug": "sankofa",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "splash": {
+      "backgroundColor": "#14213D"
+    },
+    "android": {
+      "package": "com.sankofa.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#14213D"
+      }
+    },
+    "ios": {
+      "bundleIdentifier": "com.sankofa.app",
+      "supportsTablet": false
+    }
+  }
+}

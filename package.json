@@ -1,0 +1,25 @@
+{
+  "name": "sankofa",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Sankofa monorepo — An MBA in your pocket.",
+  "packageManager": "pnpm@11.16.0",
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=10.0.0"
+  },
+  "scripts": {
+    "dev:web": "pnpm --filter @sankofa/web dev",
+    "dev:mobile": "pnpm --filter @sankofa/mobile start",
+    "build": "pnpm --filter @sankofa/contracts typecheck && pnpm --filter @sankofa/web build",
+    "lint": "pnpm -r --if-present lint",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md,yaml,yml}\" --ignore-path .gitignore",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md,yaml,yml}\" --ignore-path .gitignore"
+  },
+  "devDependencies": {
+    "prettier": "^3.5.3",
+    "typescript": "^5.8.2"
+  }
+}

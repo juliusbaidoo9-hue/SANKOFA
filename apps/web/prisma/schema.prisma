@@ -1,0 +1,86 @@
+// Sankofa — Foundational PostgreSQL Schema (Supabase-hosted PostgreSQL)
+//
+// Design principles:
+// 1. PostgreSQL is the sole source of truth for Sankofa application data.
+// 2. Authentication identity (AuthIdentity, linked via unique firebaseUid) is
+//    explicitly separated from application User and UserProfile records.
+// 3. Only clearly justified foundational identity/profile models are defined
+//    during bootstrap. Content, Feed, Quizzes, Progress, Gamification, and
+//    AuditLog models will be added via reviewed Prisma migrations as Phase 1
+//    features are implemented.
+//
+// Unresolved schema decisions (to confirm before first production migration):
+// - Whether phoneNumber should be unique across AuthIdentity rows (multiple
+//   providers vs single phone-first identity).
+// - Exact enum vs reference-table representation for industries, business stages,
+//   and team sizes from onboarding Step 6.
+// - Whether XP/streak state uses an immutable ledger table plus materialised
+//   counters on UserProfile or a dedicated GamificationProfile table.
+// - Soft-delete retention window details for Ghana Data Protection Act
+//   30-day account deletion compliance.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum UserRole {
+  LEARNER
+  VERIFIED_EXPERT
+  EDITOR
+  MODERATOR
+  ADMIN
+  SPONSOR
+}
+
+model User {
+  id        String    @id @default(uuid()) @db.Uuid
+  role      UserRole  @default(LEARNER)
+  isActive  Boolean   @default(true) @map("is_active")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  authIdentities AuthIdentity[]
+  profile        UserProfile?
+
+  @@map("users")
+}
+
+model AuthIdentity {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  firebaseUid String   @unique @map("firebase_uid")
+  provider    String   // e.g. "phone", "google.com", "apple.com", "password"
+  email       String?
+  phoneNumber String?  @map("phone_number")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("auth_identities")
+}
+
+model UserProfile {
+  id               String   @id @default(uuid()) @db.Uuid
+  userId           String   @unique @map("user_id") @db.Uuid
+  firstName        String?  @map("first_name")
+  avatarUrl        String?  @map("avatar_url")
+  country          String?
+  city             String?
+  dailyGoalMinutes Int?     @map("daily_goal_minutes") // Spec onboarding: 5, 10, or 15
+  reminderTime     String?  @map("reminder_time") // Local HH:mm preference
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_profiles")
+}

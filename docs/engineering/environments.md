@@ -1,0 +1,82 @@
+# Sankofa — Environments & Database Configuration
+
+## 1. Environment Strategy
+
+| Environment | Purpose | Hosting | Database |
+| :--- | :--- | :--- | :--- |
+| **Local** | Day-to-day development | Developer machine (`pnpm dev`) | Local PostgreSQL (Docker) or dedicated dev Supabase project |
+| **Staging** | Pre-release QA, migration dry-runs, mobile beta builds | Coolify (Docker) | Dedicated Staging Supabase PostgreSQL project |
+| **Production** | Live learners & editors | Coolify (Docker) | Production Supabase PostgreSQL project (daily backups enabled) |
+
+Never share a database or Firebase project between Staging and Production.
+
+---
+
+## 2. Database Connections (Supabase PostgreSQL + Prisma)
+
+Prisma requires two connection strings when connecting to Supabase-hosted PostgreSQL:
+
+1. **`DATABASE_URL` (Pooled / Transaction Mode — Port 6543):**
+   Used by the running Next.js application (`PrismaClient`) for runtime queries. Includes `?pgbouncer=true&connection_limit=1` (or Supabase's recommended Supavisor transaction-pooler parameters).
+   ```
+   postgresql://postgres.<project-ref>:<password>@aws-0-<region>.pooler.supabase.com:6543/postgres?pgbouncer=true
+   ```
+2. **`DIRECT_URL` (Direct / Session Mode — Port 5432):**
+   Used exclusively by Prisma CLI (`prisma migrate dev`, `prisma migrate deploy`) because DDL migrations require a direct session connection rather than transaction pooling.
+   ```
+   postgresql://postgres.<project-ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres
+   ```
+
+### Local Development Database Options
+
+- **Option A (Recommended for offline/fast dev):** Run local PostgreSQL via Docker:
+  ```bash
+  docker run --name sankofa-postgres -e POSTGRES_USER=sankofa -e POSTGRES_PASSWORD=sankofa -e POSTGRES_DB=sankofa_dev -p 5432:5432 -d postgres:16-alpine
+  ```
+  Set both `DATABASE_URL` and `DIRECT_URL` in `apps/web/.env.local` (or root `.env`) to:
+  ```
+  postgresql://sankofa:sankofa@localhost:5432/sankofa_dev?schema=public
+  ```
+- **Option B (Remote Dev Supabase):** Create a dedicated development project in Supabase and paste its pooled (`DATABASE_URL`) and direct (`DIRECT_URL`) URLs into your local `.env` file (never commit it).
+
+---
+
+## 3. Environment Variables Reference
+
+Copy `.env.example` from the repository root and configure the required values for each app:
+
+### Server-Only (`apps/web`)
+| Variable | Required | Description |
+| :--- | :--- | :--- |
+| `NODE_ENV` | Yes | `development`, `test`, or `production` |
+| `DATABASE_URL` | Yes | Pooled PostgreSQL connection string for Prisma runtime |
+| `DIRECT_URL` | Yes | Direct PostgreSQL connection string for Prisma migrations |
+| `FIREBASE_PROJECT_ID` | Yes (for auth) | Firebase project ID used by Firebase Admin SDK |
+| `FIREBASE_CLIENT_EMAIL` | Yes (for auth) | Service account client email for Firebase Admin SDK |
+| `FIREBASE_PRIVATE_KEY` | Yes (for auth) | Service account private key (preserve `\n` escapes in env vars) |
+| `APP_BASE_URL` | Yes | Public base URL of `apps/web` (e.g. `http://localhost:3000`) |
+
+### Public Web (`apps/web` — safe for browser)
+| Variable | Required | Description |
+| :--- | :--- | :--- |
+| `NEXT_PUBLIC_FIREBASE_API_KEY` | For Admin Login | Firebase Web SDK API key |
+| `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN` | For Admin Login | Firebase Auth domain |
+| `NEXT_PUBLIC_FIREBASE_PROJECT_ID` | For Admin Login | Firebase project ID |
+
+### Mobile (`apps/mobile` — safe for client bundle)
+| Variable | Required | Description |
+| :--- | :--- | :--- |
+| `EXPO_PUBLIC_API_BASE_URL` | Yes | Base URL of the `/api/v1` backend (e.g. `http://10.0.2.2:3000/api/v1` for Android emulator) |
+| `EXPO_PUBLIC_FIREBASE_API_KEY` | For Mobile Auth | Firebase client API key |
+| `EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN` | For Mobile Auth | Firebase Auth domain |
+| `EXPO_PUBLIC_FIREBASE_PROJECT_ID` | For Mobile Auth | Firebase project ID |
+| `EXPO_PUBLIC_FIREBASE_APP_ID` | For Mobile Auth | Firebase app ID |
+
+---
+
+## 4. Coolify & Docker Deployment Notes
+
+- `apps/web` is configured with `output: "standalone"` in `next.config.ts` and includes a multi-stage `Dockerfile` for Coolify deployment.
+- Configure all production secrets inside Coolify's environment variable manager (never bake `.env` into Docker images).
+- Run `pnpm --filter @sankofa/web prisma:migrate:deploy` as a release/pre-deploy step before switching traffic to a new container.
+- Point Coolify's health check at `GET /api/v1/health`.

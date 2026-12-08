@@ -1,0 +1,66 @@
+/* Custom Sankofa theme overrides for Swagger UI */
+
+.sankofa-swagger-root .swagger-ui {
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: var(--sankofa-charcoal);
+}
+
+.sankofa-swagger-root .swagger-ui .topbar {
+  display: none;
+}
+
+.sankofa-swagger-root .swagger-ui .info .title {
+  color: var(--sankofa-navy);
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-weight: 700;
+}
+
+.sankofa-swagger-root .swagger-ui .scheme-container {
+  background: #ffffff;
+  box-shadow: none;
+  border-top: 1px solid var(--sankofa-light-grey);
+  border-bottom: 1px solid var(--sankofa-light-grey);
+}
+
+.sankofa-swagger-root .swagger-ui .btn.authorize {
+  color: var(--sankofa-navy);
+  border-color: var(--sankofa-navy);
+  border-radius: 10px;
+}
+
+.sankofa-swagger-root .swagger-ui .btn.authorize svg {
+  fill: var(--sankofa-navy);
+}
+
+.sankofa-swagger-root .swagger-ui .btn.execute {
+  background-color: var(--sankofa-coral);
+  border-color: var(--sankofa-coral);
+  border-radius: 10px;
+}
+
+.sankofa-swagger-root .swagger-ui .opblock.opblock-get {
+  border-color: var(--sankofa-mint);
+  background: rgba(62, 180, 137, 0.06);
+  border-radius: 12px;
+}
+
+.sankofa-swagger-root .swagger-ui .opblock.opblock-get .opblock-summary-method {
+  background: var(--sankofa-mint);
+  border-radius: 8px;
+}
+
+.sankofa-swagger-root .swagger-ui .opblock.opblock-post {
+  border-color: var(--sankofa-navy);
+  background: rgba(20, 33, 61, 0.05);
+  border-radius: 12px;
+}
+
+.sankofa-swagger-root .swagger-ui .opblock.opblock-post .opblock-summary-method {
+  background: var(--sankofa-navy);
+  border-radius: 8px;
+}
+
+.sankofa-swagger-root .swagger-ui .opblock-tag {
+  color: var(--sankofa-navy);
+  border-bottom-color: var(--sankofa-light-grey);
+}
