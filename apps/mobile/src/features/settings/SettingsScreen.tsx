@@ -181,7 +181,7 @@ export function SettingsScreen(props: { onClose: () => void }) {
         <Text style={styles.section}>Data and privacy</Text>
         <ToggleRow
           label="Data saver"
-          note="Loads lighter images and turns off video autoplay as those arrive."
+          note="Card photos load only when you tap them."
           value={s.dataSaver}
           onChange={(v) => void save({ dataSaver: v })}
         />

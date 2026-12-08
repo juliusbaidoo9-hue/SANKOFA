@@ -92,6 +92,11 @@ const cardBase = {
   estimatedSeconds: z.number().int().positive(),
   source: z.object({ name: z.string(), url: z.string().url().nullable() }).nullable(),
   disclaimer: z.string().nullable(),
+  /**
+   * Licensed photo with alt text and credit; null when the card has none.
+   * Optional so feeds cached by older app versions still parse.
+   */
+  image: z.object({ url: z.string(), alt: z.string(), credit: z.string() }).nullable().optional(),
   publishedAt: z.string().datetime(),
   questions: z.array(PublicQuizQuestionSchema),
   viewer: z.object({ liked: z.boolean(), saved: z.boolean(), completed: z.boolean() }).nullable(),

@@ -17,6 +17,7 @@ import { sankofaApi } from "../../../services/api/sankofa";
 import { shareText } from "../../format";
 import { useSession } from "../../../app/session";
 import { cardCache } from "../../../services/offline/storage";
+import { CardPhoto } from "./CardPhoto";
 import { QuizBlock } from "./QuizBlock";
 
 const TYPE_LABEL: Record<FeedCard["type"], string> = {
@@ -117,6 +118,8 @@ export function CardView(props: CardViewProps) {
         <Text style={[styles.title, dark && { color: t.colors.white }]} accessibilityRole="header">
           {card.title}
         </Text>
+
+        {card.image ? <CardPhoto image={card.image} dark={dark} /> : null}
 
         <CardBody
           card={card}
