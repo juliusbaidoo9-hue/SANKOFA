@@ -25,6 +25,10 @@ describe("OpenAPI spec", () => {
       "/admin/cards/{cardId}/claims/{claimId}/verdict",
       "/admin/cards/{cardId}/audit",
       "/admin/quiz-questions",
+      "/admin/media",
+      "/admin/media/{mediaId}",
+      "/admin/users",
+      "/admin/users/{userId}/role",
     ]) {
       expect(spec.paths).toHaveProperty([path]);
     }

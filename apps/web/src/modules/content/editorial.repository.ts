@@ -5,6 +5,7 @@ import { ValidationError } from "@/shared/errors/app-error";
 
 export const editorCardInclude = {
   questions: { orderBy: { position: "asc" } },
+  image: true,
   claims: {
     orderBy: { position: "asc" },
     include: {

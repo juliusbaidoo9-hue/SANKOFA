@@ -1,7 +1,7 @@
 /**
  * Storage adapter port.
- * Isolates domain modules from the underlying object/media storage provider
- * (e.g. Cloudflare R2, S3, or Supabase Storage) until the media provider is finalised.
+ * Isolates domain modules from the media storage provider. Adapters:
+ * Supabase Storage (staging/production) and local disk (development).
  */
 export interface MediaUploadRequest {
   key: string;

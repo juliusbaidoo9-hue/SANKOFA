@@ -44,8 +44,16 @@ export interface ClaimForm {
   sourcesText: string;
 }
 
+export interface CardImage {
+  id: string;
+  url: string;
+  alt: string;
+  credit: string;
+}
+
 export interface CardForm {
   type: CardType;
+  image: CardImage | null;
   title: string;
   body: CardBody;
   worlds: World[];
@@ -96,6 +104,7 @@ export const emptyQuestion = (): QuestionForm => ({
 export function newCardForm(type: CardType): CardForm {
   return {
     type,
+    image: null,
     title: "",
     body: emptyBody(type),
     worlds: ["BUSINESS"],
@@ -117,6 +126,7 @@ export function formFromCard(card: AdminCard): CardForm {
   const base = emptyBody(card.type);
   return {
     type: card.type,
+    image: card.image,
     title: card.title,
     body: { ...base, ...(card.body as object) } as CardBody,
     worlds: card.worlds,
@@ -174,6 +184,7 @@ export function toInput(form: CardForm): AdminCardInput {
     sourceName: form.sourceName.trim() || null,
     sourceUrl: form.sourceUrl.trim() || null,
     disclaimer: form.disclaimer.trim() || null,
+    imageId: form.image?.id ?? null,
     isEvergreen: form.isEvergreen,
     isFirstWin: form.isFirstWin,
     questions: form.questions.map((q) => ({

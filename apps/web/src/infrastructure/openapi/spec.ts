@@ -5,6 +5,11 @@ import {
   AdminCardResponseSchema,
   AdminMeResponseSchema,
   AdminQuizBankResponseSchema,
+  AdminUserListResponseSchema,
+  AdminUserResponseSchema,
+  ChangeRoleRequestSchema,
+  MediaAssetResponseSchema,
+  MediaListResponseSchema,
   AuditHistoryResponseSchema,
   ClaimVerdictRequestSchema,
   EditorialTransitionRequestSchema,
@@ -48,7 +53,7 @@ const errorResponses = (codes: string[]) =>
             "401": "Missing, invalid or expired Firebase ID token",
             "403": "Account inactive or not allowed",
             "404": "Not found or not published",
-            "409": "Concurrent duplicate submission",
+            "409": "Conflict (duplicate submission, or photo still in use)",
           }[code] ?? "Error",
         content: json(ref("ApiErrorResponse")),
       },
@@ -172,6 +177,11 @@ export function buildOpenApiSpec(serverUrl = "/api/v1") {
         ClaimVerdictRequest: fromZod(ClaimVerdictRequestSchema),
         AuditHistoryResponse: fromZod(AuditHistoryResponseSchema),
         AdminQuizBankResponse: fromZod(AdminQuizBankResponseSchema),
+        MediaAssetResponse: fromZod(MediaAssetResponseSchema),
+        MediaListResponse: fromZod(MediaListResponseSchema),
+        AdminUserListResponse: fromZod(AdminUserListResponseSchema),
+        ChangeRoleRequest: fromZod(ChangeRoleRequestSchema),
+        AdminUserResponse: fromZod(AdminUserResponseSchema),
       },
     },
     paths: {
@@ -473,6 +483,100 @@ export function buildOpenApiSpec(serverUrl = "/api/v1") {
           parameters: [uuidPath("cardId")],
           responses: {
             "200": { description: "OK", content: json(ref("AuditHistoryResponse")) },
+            ...errorResponses(["400", "401", "403", "404"]),
+          },
+        },
+      },
+      "/admin/media": {
+        get: {
+          tags: ["Admin"],
+          summary: "Photo library",
+          security: [{ BearerAuth: [] }],
+          parameters: ["q", "page"].map((name) => ({
+            name,
+            in: "query",
+            required: false,
+            schema: { type: "string" },
+          })),
+          responses: {
+            "200": { description: "OK", content: json(ref("MediaListResponse")) },
+            ...errorResponses(["400", "401", "403"]),
+          },
+        },
+        post: {
+          tags: ["Admin"],
+          summary: "Upload a photo",
+          description:
+            "Editors and admins. JPEG, PNG or WebP up to 8 MB, checked by content. Stored as WebP no wider than 1280px with metadata removed. Credit, alt text and `confirmLicensed=true` (licensed or public domain, not AI-generated) are required.",
+          security: [{ BearerAuth: [] }],
+          requestBody: {
+            required: true,
+            content: {
+              "multipart/form-data": {
+                schema: {
+                  type: "object",
+                  required: ["file", "credit", "alt", "confirmLicensed"],
+                  properties: {
+                    file: { type: "string", format: "binary" },
+                    credit: { type: "string", example: "Photo: Ama Mensah / Licensed" },
+                    alt: {
+                      type: "string",
+                      example: "A trader arranging tomatoes at Makola market",
+                    },
+                    confirmLicensed: { type: "string", enum: ["true"] },
+                  },
+                },
+              },
+            },
+          },
+          responses: {
+            "201": { description: "Uploaded", content: json(ref("MediaAssetResponse")) },
+            ...errorResponses(["400", "401", "403"]),
+          },
+        },
+      },
+      "/admin/media/{mediaId}": {
+        delete: {
+          tags: ["Admin"],
+          summary: "Delete an unused photo",
+          security: [{ BearerAuth: [] }],
+          parameters: [uuidPath("mediaId")],
+          responses: {
+            "200": { description: "Deleted" },
+            ...errorResponses(["400", "401", "403", "404", "409"]),
+          },
+        },
+      },
+      "/admin/users": {
+        get: {
+          tags: ["Admin"],
+          summary: "List accounts (admins only)",
+          description:
+            "Search by email, phone or first name; `role=STAFF` lists editors, moderators and admins. Each search is audit-logged.",
+          security: [{ BearerAuth: [] }],
+          parameters: ["q", "role", "page"].map((name) => ({
+            name,
+            in: "query",
+            required: false,
+            schema: { type: "string" },
+          })),
+          responses: {
+            "200": { description: "OK", content: json(ref("AdminUserListResponse")) },
+            ...errorResponses(["400", "401", "403"]),
+          },
+        },
+      },
+      "/admin/users/{userId}/role": {
+        put: {
+          tags: ["Admin"],
+          summary: "Change someone's role (admins only)",
+          description:
+            "LEARNER, EDITOR, MODERATOR or ADMIN. You can't change your own role, and the last admin can't be demoted. Audit-logged.",
+          security: [{ BearerAuth: [] }],
+          parameters: [uuidPath("userId")],
+          requestBody: { required: true, content: json(ref("ChangeRoleRequest")) },
+          responses: {
+            "200": { description: "Changed", content: json(ref("AdminUserResponse")) },
             ...errorResponses(["400", "401", "403", "404"]),
           },
         },

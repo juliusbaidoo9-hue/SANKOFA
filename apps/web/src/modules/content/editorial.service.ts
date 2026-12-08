@@ -89,6 +89,9 @@ export function toAdminCard(card: EditorCard, now: Date): AdminCard {
     sourceName: card.sourceName,
     sourceUrl: card.sourceUrl,
     disclaimer: card.disclaimer,
+    image: card.image
+      ? { id: card.image.id, url: card.image.url, alt: card.image.alt, credit: card.image.credit }
+      : null,
     isEvergreen: card.isEvergreen,
     isFirstWin: card.isFirstWin,
     publishedAt: card.publishedAt?.toISOString() ?? null,
@@ -143,7 +146,17 @@ function cardColumns(input: ParsedCardInput | ParsedAiDraft) {
     sourceName: input.sourceName,
     sourceUrl: input.sourceUrl,
     disclaimer: input.disclaimer,
+    imageId: input.imageId,
   };
+}
+
+async function assertImageExists(db: Prisma.TransactionClient, imageId: string | null) {
+  if (
+    imageId &&
+    !(await db.mediaAsset.findUnique({ where: { id: imageId }, select: { id: true } }))
+  ) {
+    throw new ValidationError("That photo is no longer in the library.", { field: "imageId" });
+  }
 }
 
 /* ---------- Session ---------- */
@@ -244,6 +257,7 @@ export async function createCard(
   const a = assertHasRole(actor, EDITORIAL_ROLES);
   const input = parseSchema(AdminCardInputSchema, rawInput);
   const id = await db.$transaction(async (tx) => {
+    await assertImageExists(tx, input.imageId);
     const { id } = await createCardRow(tx, {
       ...cardColumns(input),
       isEvergreen: input.isEvergreen,
@@ -281,6 +295,7 @@ export async function updateCard(
         status: card.status,
       });
     }
+    await assertImageExists(tx, input.imageId);
     await updateCardRow(tx, id, {
       ...cardColumns(input),
       isEvergreen: input.isEvergreen,
@@ -391,6 +406,7 @@ export async function ingestAiDraft(
 ): Promise<{ id: string; status: ContentStatus }> {
   const input = parseSchema(AiDraftInputSchema, rawInput);
   return db.$transaction(async (tx) => {
+    await assertImageExists(tx, input.imageId);
     const { id } = await createCardRow(tx, {
       ...cardColumns(input),
       status: "DRAFT",

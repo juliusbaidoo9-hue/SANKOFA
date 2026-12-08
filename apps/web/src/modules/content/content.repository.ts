@@ -1,7 +1,7 @@
 import type { Industry, Prisma, World } from "@prisma/client";
 import type { DbClient } from "@/infrastructure/database/types";
 
-const withQuestions = { questions: true } as const;
+const withQuestions = { questions: true, image: true } as const;
 
 /** Live in the feed: Published, or Scheduled once the go-live time has passed. */
 export const LIVE_STATUSES = ["PUBLISHED", "SCHEDULED"] as const;

@@ -12,6 +12,8 @@ const NAV = [
   { href: "/admin", label: "Content" },
   { href: "/admin/inbox", label: "AI drafts inbox" },
   { href: "/admin/quizzes", label: "Quiz bank" },
+  { href: "/admin/media", label: "Photos" },
+  { href: "/admin/team", label: "Team", adminOnly: true },
 ];
 
 function isCurrent(pathname: string, href: string) {
@@ -74,7 +76,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           Sankofa<small>CMS</small>
         </Link>
         <nav className="cms-nav" aria-label="CMS">
-          {NAV.map((item) => (
+          {NAV.filter((item) => !item.adminOnly || state.me.role === "ADMIN").map((item) => (
             <Link
               key={item.href}
               href={item.href}

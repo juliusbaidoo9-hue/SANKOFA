@@ -10,3 +10,5 @@ export {
   requestAccountDeletion,
   type IdentityRevoker,
 } from "./account-deletion.service";
+export { changeUserRole, listUsersForAdmin } from "./role-admin.service";
+export { assertRoleChangeAllowed } from "./role-admin.domain";

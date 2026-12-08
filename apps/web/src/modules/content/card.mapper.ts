@@ -1,7 +1,10 @@
-import type { ContentCard, QuizQuestion } from "@prisma/client";
+import type { ContentCard, MediaAsset, QuizQuestion } from "@prisma/client";
 import { CardBodySchemas, FeedCardSchema, type FeedCard } from "@sankofa/contracts";
 
-export type CardWithQuestions = ContentCard & { questions: QuizQuestion[] };
+export type CardWithQuestions = ContentCard & {
+  questions: QuizQuestion[];
+  image?: MediaAsset | null;
+};
 
 export interface ViewerState {
   liked: boolean;
@@ -41,6 +44,9 @@ export function toFeedCard(card: CardWithQuestions, viewer: ViewerState | null):
     estimatedSeconds: card.estimatedSeconds,
     source: card.sourceName ? { name: card.sourceName, url: card.sourceUrl } : null,
     disclaimer: card.disclaimer,
+    image: card.image
+      ? { url: card.image.url, alt: card.image.alt, credit: card.image.credit }
+      : null,
     publishedAt: card.publishedAt.toISOString(),
     questions,
     viewer: viewer

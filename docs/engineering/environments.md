@@ -47,17 +47,22 @@ Copy `.env.example` from the repository root and configure the required values f
 
 ### Server-Only (`apps/web`)
 
-| Variable                  | Required       | Description                                                                                                                          |
-| :------------------------ | :------------- | :----------------------------------------------------------------------------------------------------------------------------------- |
-| `NODE_ENV`                | Yes            | `development`, `test`, or `production`                                                                                               |
-| `DATABASE_URL`            | Yes            | Pooled PostgreSQL connection string for Prisma runtime                                                                               |
-| `DIRECT_URL`              | Yes            | Direct PostgreSQL connection string for Prisma migrations                                                                            |
-| `FIREBASE_PROJECT_ID`     | Yes (for auth) | Firebase project ID used by Firebase Admin SDK                                                                                       |
-| `FIREBASE_CLIENT_EMAIL`   | Yes (for auth) | Service account client email for Firebase Admin SDK                                                                                  |
-| `FIREBASE_PRIVATE_KEY`    | Yes (for auth) | Service account private key (preserve `\n` escapes in env vars)                                                                      |
-| `APP_BASE_URL`            | Yes            | Public base URL of `apps/web` (e.g. `http://localhost:3000`)                                                                         |
-| `CONTENT_PIPELINE_SECRET` | For AI drafts  | Shared secret the AI content pipeline sends to `POST /api/v1/internal/ai-drafts`                                                     |
-| `DEV_AUTH_ENABLED`        | Local only     | `true` lets `Bearer dev:<email>` sign in without Firebase. Refused when `NODE_ENV=production`; never set it on staging or production |
+| Variable                    | Required                | Description                                                                                                                          |
+| :-------------------------- | :---------------------- | :----------------------------------------------------------------------------------------------------------------------------------- |
+| `NODE_ENV`                  | Yes                     | `development`, `test`, or `production`                                                                                               |
+| `DATABASE_URL`              | Yes                     | Pooled PostgreSQL connection string for Prisma runtime                                                                               |
+| `DIRECT_URL`                | Yes                     | Direct PostgreSQL connection string for Prisma migrations                                                                            |
+| `FIREBASE_PROJECT_ID`       | Yes (for auth)          | Firebase project ID used by Firebase Admin SDK                                                                                       |
+| `FIREBASE_CLIENT_EMAIL`     | Yes (for auth)          | Service account client email for Firebase Admin SDK                                                                                  |
+| `FIREBASE_PRIVATE_KEY`      | Yes (for auth)          | Service account private key (preserve `\n` escapes in env vars)                                                                      |
+| `APP_BASE_URL`              | Yes                     | Public base URL of `apps/web` (e.g. `http://localhost:3000`)                                                                         |
+| `MEDIA_STORAGE`             | Yes in production       | `supabase` (staging/production) or `local` (development default)                                                                     |
+| `SUPABASE_URL`              | With `supabase` storage | Supabase project URL, e.g. `https://<ref>.supabase.co`                                                                               |
+| `SUPABASE_SERVICE_ROLE_KEY` | With `supabase` storage | Service role key used only by the server to upload and delete photos                                                                 |
+| `MEDIA_BUCKET`              | No                      | Public-read Supabase Storage bucket for card photos (default `media`)                                                                |
+| `MEDIA_LOCAL_DIR`           | No                      | Folder for `local` storage (default `apps/web/.media`, git-ignored)                                                                  |
+| `CONTENT_PIPELINE_SECRET`   | For AI drafts           | Shared secret the AI content pipeline sends to `POST /api/v1/internal/ai-drafts`                                                     |
+| `DEV_AUTH_ENABLED`          | Local only              | `true` lets `Bearer dev:<email>` sign in without Firebase. Refused when `NODE_ENV=production`; never set it on staging or production |
 
 ### Public Web (`apps/web` — safe for browser)
 
@@ -94,5 +99,6 @@ Copy `.env.example` from the repository root and configure the required values f
 1. Set `DEV_AUTH_ENABLED=true` and `NEXT_PUBLIC_DEV_AUTH_ENABLED=true` in `apps/web/.env.local`.
 2. `pnpm --filter @sankofa/web dev`, open `http://localhost:3000/admin` and sign in with any email.
 3. Give that email a CMS role: `pnpm --filter @sankofa/web admin:grant-role -- you@example.com ADMIN`.
+   After that, admins can give roles to others on the CMS **Team** page.
 4. Reload. To try the AI drafts inbox, set `CONTENT_PIPELINE_SECRET` and post a draft to
    `/api/v1/internal/ai-drafts` (request shape: `AiDraftInputSchema` in `@sankofa/contracts`).

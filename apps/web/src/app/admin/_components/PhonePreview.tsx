@@ -102,6 +102,10 @@ export function PhonePreview({ form }: { form: CardForm }) {
           <span>{Math.round(form.estimatedSeconds / 6) / 10} min</span>
         </div>
         <div className="phone-card">
+          {form.image && (
+            // eslint-disable-next-line @next/next/no-img-element -- preview of an uploaded photo
+            <img className="phone-img" src={form.image.url} alt={form.image.alt} />
+          )}
           <span className="phone-type">{TYPE_LABEL[form.type]}</span>
           <h3>{placeholder(form.title, "Card title")}</h3>
           <Body form={form} />
@@ -115,9 +119,10 @@ export function PhonePreview({ form }: { form: CardForm }) {
               ))}
             </>
           )}
-          {(form.sourceName.trim() || form.disclaimer.trim()) && (
+          {(form.sourceName.trim() || form.disclaimer.trim() || form.image) && (
             <div className="phone-foot">
               {form.sourceName.trim() && <div>Source: {form.sourceName}</div>}
+              {form.image && <div>{form.image.credit}</div>}
               {form.disclaimer.trim() && <div>{form.disclaimer}</div>}
             </div>
           )}
