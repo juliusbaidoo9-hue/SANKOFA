@@ -12,6 +12,7 @@ import {
 import type { FeedCard, Reward } from "@sankofa/contracts";
 import { Choice, ErrorText, PrimaryButton } from "../../../components/ui";
 import { sankofaTheme as t } from "../../../theme/tokens";
+import { useThemedStyles, type Palette } from "../../../theme/theme";
 import { sankofaApi } from "../../../services/api/sankofa";
 import { shareText } from "../../format";
 import { useSession } from "../../../app/session";
@@ -41,6 +42,7 @@ export interface CardViewProps {
  * (label, title, body, actions) so learning units never feel like a separate app.
  */
 export function CardView(props: CardViewProps) {
+  const styles = useThemedStyles(makeStyles);
   const { card } = props;
   const [completed, setCompleted] = useState(card.viewer?.completed ?? false);
   const [liked, setLiked] = useState(card.viewer?.liked ?? false);
@@ -157,6 +159,7 @@ export function CardView(props: CardViewProps) {
 }
 
 function Action(props: { label: string; active: boolean; dark: boolean; onPress: () => void }) {
+  const styles = useThemedStyles(makeStyles);
   return (
     <Pressable
       accessibilityRole="button"
@@ -186,6 +189,7 @@ function CardBody(props: {
   guest?: { onSignUp: () => void };
   onReward?: (reward: Reward) => void;
 }) {
+  const styles = useThemedStyles(makeStyles);
   const { card, dark, completed, busy } = props;
   const textStyle = [styles.body, dark && { color: t.colors.offWhite }];
   const doneButton = (label: string) =>
@@ -285,6 +289,7 @@ function SkillBite(props: {
   busy: boolean;
   onComplete: () => void;
 }) {
+  const styles = useThemedStyles(makeStyles);
   const { width } = useWindowDimensions();
   const slideWidth = width - t.spacing.lg * 2;
   const [index, setIndex] = useState(0);
@@ -357,6 +362,7 @@ function Dilemma(props: {
   busy: boolean;
   onChoose: (index: number) => Promise<void> | void;
 }) {
+  const styles = useThemedStyles(makeStyles);
   const [choice, setChoice] = useState<number | null>(null);
   const picked = choice === null ? null : props.card.body.choices[choice];
   return (
@@ -390,106 +396,107 @@ function Dilemma(props: {
   );
 }
 
-const styles = StyleSheet.create({
-  card: { width: "100%", paddingHorizontal: t.spacing.lg },
-  light: { backgroundColor: t.colors.offWhite },
-  dark: { backgroundColor: t.colors.navy },
-  scroll: {
-    paddingTop: t.spacing.xl,
-    paddingBottom: t.spacing.lg,
-    flexGrow: 1,
-    justifyContent: "center",
-  },
-  eyebrow: {
-    fontFamily: t.fonts.label,
-    fontSize: 12,
-    letterSpacing: 1.2,
-    color: t.colors.coralText,
-    marginBottom: t.spacing.xs,
-  },
-  title: {
-    fontFamily: t.fonts.headline,
-    fontSize: t.typography.h1,
-    color: t.colors.navy,
-    lineHeight: 34,
-    marginBottom: t.spacing.md,
-  },
-  headline: {
-    fontFamily: t.fonts.title,
-    fontSize: 20,
-    color: t.colors.navy,
-    lineHeight: 27,
-    marginBottom: t.spacing.sm,
-  },
-  body: { fontFamily: t.fonts.body, fontSize: 17, lineHeight: 26, color: t.colors.charcoal },
-  label: {
-    fontFamily: t.fonts.label,
-    fontSize: 13,
-    letterSpacing: 0.8,
-    color: t.colors.navy,
-    marginTop: t.spacing.md,
-    marginBottom: 4,
-  },
-  step: { flexDirection: "row", gap: t.spacing.sm, marginBottom: t.spacing.sm },
-  stepNum: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: t.colors.navy,
-    color: t.colors.white,
-    textAlign: "center",
-    lineHeight: 28,
-    fontFamily: t.fonts.title,
-    fontSize: 14,
-    overflow: "hidden",
-  },
-  stepLabel: { fontFamily: t.fonts.title, fontSize: 16, color: t.colors.navy },
-  example: { marginTop: t.spacing.sm, color: t.colors.mutedText },
-  slide: { paddingRight: t.spacing.md },
-  slideHeading: {
-    fontFamily: t.fonts.title,
-    fontSize: 20,
-    color: t.colors.navy,
-    marginBottom: t.spacing.xs,
-  },
-  slideNav: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginTop: t.spacing.xs,
-  },
-  counter: { fontFamily: t.fonts.body, fontSize: 13, color: t.colors.mutedText },
-  next: { minHeight: 44, minWidth: 64, alignItems: "flex-end", justifyContent: "center" },
-  nextText: { fontFamily: t.fonts.title, fontSize: 16, color: t.colors.coralText },
-  tryBox: {
-    backgroundColor: t.colors.white,
-    borderRadius: t.radius.card,
-    padding: t.spacing.md,
-    marginTop: t.spacing.md,
-  },
-  cta: { marginTop: t.spacing.lg },
-  meta: {
-    fontFamily: t.fonts.body,
-    fontSize: 13,
-    color: t.colors.mutedText,
-    marginTop: t.spacing.md,
-    lineHeight: 19,
-  },
-  metaDark: { color: t.colors.mutedOnNavy },
-  actions: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: t.spacing.xs,
-    paddingVertical: t.spacing.xs,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: "#C9C9C4",
-  },
-  action: { minHeight: 44, minWidth: 64, justifyContent: "center" },
-  actionText: { fontFamily: t.fonts.label, fontSize: 15, color: t.colors.navy },
-  done: {
-    fontFamily: t.fonts.label,
-    marginLeft: "auto",
-    fontSize: 14,
-    color: t.colors.successGreen,
-  },
-});
+const makeStyles = (c: Palette) =>
+  StyleSheet.create({
+    card: { width: "100%", paddingHorizontal: t.spacing.lg },
+    light: { backgroundColor: c.bg },
+    dark: { backgroundColor: t.colors.navy },
+    scroll: {
+      paddingTop: t.spacing.xl,
+      paddingBottom: t.spacing.lg,
+      flexGrow: 1,
+      justifyContent: "center",
+    },
+    eyebrow: {
+      fontFamily: t.fonts.label,
+      fontSize: 12,
+      letterSpacing: 1.2,
+      color: c.accentText,
+      marginBottom: t.spacing.xs,
+    },
+    title: {
+      fontFamily: t.fonts.headline,
+      fontSize: t.typography.h1,
+      color: c.text,
+      lineHeight: 34,
+      marginBottom: t.spacing.md,
+    },
+    headline: {
+      fontFamily: t.fonts.title,
+      fontSize: 20,
+      color: c.text,
+      lineHeight: 27,
+      marginBottom: t.spacing.sm,
+    },
+    body: { fontFamily: t.fonts.body, fontSize: 17, lineHeight: 26, color: c.text },
+    label: {
+      fontFamily: t.fonts.label,
+      fontSize: 13,
+      letterSpacing: 0.8,
+      color: c.text,
+      marginTop: t.spacing.md,
+      marginBottom: 4,
+    },
+    step: { flexDirection: "row", gap: t.spacing.sm, marginBottom: t.spacing.sm },
+    stepNum: {
+      width: 28,
+      height: 28,
+      borderRadius: 14,
+      backgroundColor: c.inverse,
+      color: t.colors.white,
+      textAlign: "center",
+      lineHeight: 28,
+      fontFamily: t.fonts.title,
+      fontSize: 14,
+      overflow: "hidden",
+    },
+    stepLabel: { fontFamily: t.fonts.title, fontSize: 16, color: c.text },
+    example: { marginTop: t.spacing.sm, color: c.textMuted },
+    slide: { paddingRight: t.spacing.md },
+    slideHeading: {
+      fontFamily: t.fonts.title,
+      fontSize: 20,
+      color: c.text,
+      marginBottom: t.spacing.xs,
+    },
+    slideNav: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      marginTop: t.spacing.xs,
+    },
+    counter: { fontFamily: t.fonts.body, fontSize: 13, color: c.textMuted },
+    next: { minHeight: 44, minWidth: 64, alignItems: "flex-end", justifyContent: "center" },
+    nextText: { fontFamily: t.fonts.title, fontSize: 16, color: c.accentText },
+    tryBox: {
+      backgroundColor: c.surface,
+      borderRadius: t.radius.card,
+      padding: t.spacing.md,
+      marginTop: t.spacing.md,
+    },
+    cta: { marginTop: t.spacing.lg },
+    meta: {
+      fontFamily: t.fonts.body,
+      fontSize: 13,
+      color: c.textMuted,
+      marginTop: t.spacing.md,
+      lineHeight: 19,
+    },
+    metaDark: { color: t.colors.mutedOnNavy },
+    actions: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: t.spacing.xs,
+      paddingVertical: t.spacing.xs,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: "#C9C9C4",
+    },
+    action: { minHeight: 44, minWidth: 64, justifyContent: "center" },
+    actionText: { fontFamily: t.fonts.label, fontSize: 15, color: c.text },
+    done: {
+      fontFamily: t.fonts.label,
+      marginLeft: "auto",
+      fontSize: 14,
+      color: c.successText,
+    },
+  });

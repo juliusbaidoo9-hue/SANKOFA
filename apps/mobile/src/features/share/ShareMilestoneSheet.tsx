@@ -2,12 +2,14 @@ import React, { useRef, useState } from "react";
 import { Modal, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { PrimaryButton } from "../../components/ui";
 import { sankofaTheme as t } from "../../theme/tokens";
+import { useThemedStyles, type Palette } from "../../theme/theme";
 import { MilestoneCard, type CardHandle } from "./MilestoneCard";
 import { milestoneShareText, type Milestone } from "./milestone";
 import { shareViewAsImage } from "./share-image";
 
 /** Celebrates a milestone and lets the learner share it as an image. */
 export function ShareMilestoneSheet(props: { milestone: Milestone | null; onClose: () => void }) {
+  const styles = useThemedStyles(makeStyles);
   const { width } = useWindowDimensions();
   const cardRef = useRef<CardHandle>(null);
   const [busy, setBusy] = useState(false);
@@ -53,21 +55,22 @@ export function ShareMilestoneSheet(props: { milestone: Milestone | null; onClos
   );
 }
 
-const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    backgroundColor: "rgba(11, 31, 58, 0.85)",
-    justifyContent: "center",
-    alignItems: "center",
-    padding: t.spacing.lg,
-  },
-  sheet: {
-    backgroundColor: t.colors.cream,
-    borderRadius: t.radius.card,
-    padding: t.spacing.md,
-    alignItems: "center",
-    gap: t.spacing.sm,
-  },
-  title: { fontFamily: t.fonts.title, fontSize: t.typography.h2, color: t.colors.navy },
-  button: { alignSelf: "stretch" },
-});
+const makeStyles = (c: Palette) =>
+  StyleSheet.create({
+    backdrop: {
+      flex: 1,
+      backgroundColor: "rgba(11, 31, 58, 0.85)",
+      justifyContent: "center",
+      alignItems: "center",
+      padding: t.spacing.lg,
+    },
+    sheet: {
+      backgroundColor: c.bg,
+      borderRadius: t.radius.card,
+      padding: t.spacing.md,
+      alignItems: "center",
+      gap: t.spacing.sm,
+    },
+    title: { fontFamily: t.fonts.title, fontSize: t.typography.h2, color: c.text },
+    button: { alignSelf: "stretch" },
+  });

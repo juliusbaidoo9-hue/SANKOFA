@@ -3,6 +3,7 @@ import { FlatList, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } f
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { FeedCard } from "@sankofa/contracts";
 import { sankofaTheme as t } from "../../theme/tokens";
+import { useThemedStyles, type Palette } from "../../theme/theme";
 import { CardView } from "../feed/cards/CardView";
 
 /** Saved cards in the same full-screen swipe as the feed. Works offline from the phone's copy. */
@@ -11,6 +12,7 @@ export function SavedCardsViewer(props: {
   startIndex: number;
   onClose: () => void;
 }) {
+  const styles = useThemedStyles(makeStyles);
   const [height, setHeight] = useState(0);
   return (
     <SafeAreaView style={styles.root} edges={["top"]}>
@@ -41,17 +43,18 @@ export function SavedCardsViewer(props: {
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: t.colors.navy },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: t.spacing.md,
-    minHeight: 48,
-  },
-  back: { minWidth: 64, minHeight: 44, justifyContent: "center" },
-  backText: { fontFamily: t.fonts.label, color: t.colors.offWhite, fontSize: 16 },
-  title: { fontFamily: t.fonts.title, color: t.colors.white, fontSize: 18 },
-  list: { flex: 1 },
-});
+const makeStyles = (c: Palette) =>
+  StyleSheet.create({
+    root: { flex: 1, backgroundColor: c.chrome },
+    header: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      paddingHorizontal: t.spacing.md,
+      minHeight: 48,
+    },
+    back: { minWidth: 64, minHeight: 44, justifyContent: "center" },
+    backText: { fontFamily: t.fonts.label, color: t.colors.offWhite, fontSize: 16 },
+    title: { fontFamily: t.fonts.title, color: t.colors.white, fontSize: 18 },
+    list: { flex: 1 },
+  });

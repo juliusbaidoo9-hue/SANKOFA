@@ -15,6 +15,7 @@ import { HeaderLogo } from "../../components/brand";
 import { useMe, useSession } from "../../app/session";
 import { sankofaApi } from "../../services/api/sankofa";
 import { sankofaTheme as t } from "../../theme/tokens";
+import { useThemedStyles, type Palette } from "../../theme/theme";
 import { rewardMessage, streakLabel } from "../format";
 import { CardView } from "./cards/CardView";
 import { RewardToast } from "./RewardToast";
@@ -29,6 +30,7 @@ type FeedItem = { kind: "card"; card: FeedCard } | { kind: "caughtUp" };
  * a "You're all caught up" marker, then evergreen cards.
  */
 export function FeedScreen() {
+  const styles = useThemedStyles(makeStyles);
   const me = useMe();
   const { setGamification } = useSession();
   const [height, setHeight] = useState(0);
@@ -205,37 +207,38 @@ export function FeedScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: t.colors.navy },
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingHorizontal: t.spacing.lg,
-    minHeight: 48,
-  },
-  stats: { fontFamily: t.fonts.label, color: t.colors.offWhite, fontSize: 14 },
-  feed: { flex: 1 },
-  offline: {
-    fontFamily: t.fonts.label,
-    color: t.colors.navy,
-    backgroundColor: t.colors.mint,
-    fontSize: 13,
-    textAlign: "center",
-    paddingVertical: 6,
-  },
-  center: { flex: 1, alignItems: "center", justifyContent: "center", padding: t.spacing.lg },
-  message: {
-    fontFamily: t.fonts.body,
-    color: t.colors.mutedOnNavy,
-    fontSize: 16,
-    textAlign: "center",
-    lineHeight: 23,
-  },
-  caughtUpTitle: {
-    fontFamily: t.fonts.title,
-    color: t.colors.white,
-    fontSize: t.typography.h2,
-    marginBottom: t.spacing.xs,
-  },
-});
+const makeStyles = (c: Palette) =>
+  StyleSheet.create({
+    root: { flex: 1, backgroundColor: c.chrome },
+    header: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      paddingHorizontal: t.spacing.lg,
+      minHeight: 48,
+    },
+    stats: { fontFamily: t.fonts.label, color: t.colors.offWhite, fontSize: 14 },
+    feed: { flex: 1 },
+    offline: {
+      fontFamily: t.fonts.label,
+      color: t.colors.navy,
+      backgroundColor: t.colors.mint,
+      fontSize: 13,
+      textAlign: "center",
+      paddingVertical: 6,
+    },
+    center: { flex: 1, alignItems: "center", justifyContent: "center", padding: t.spacing.lg },
+    message: {
+      fontFamily: t.fonts.body,
+      color: t.colors.mutedOnNavy,
+      fontSize: 16,
+      textAlign: "center",
+      lineHeight: 23,
+    },
+    caughtUpTitle: {
+      fontFamily: t.fonts.title,
+      color: t.colors.white,
+      fontSize: t.typography.h2,
+      marginBottom: t.spacing.xs,
+    },
+  });
