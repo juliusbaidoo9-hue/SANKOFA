@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import type { AdminCardList } from "@sankofa/contracts";
+import type { AdminCardList, AdminReportList } from "@sankofa/contracts";
 import { apiFetch } from "../_lib/api";
 import { useSession } from "../_lib/session";
 import { SignIn } from "./SignIn";
@@ -11,6 +11,7 @@ import { SignIn } from "./SignIn";
 const NAV = [
   { href: "/admin", label: "Content" },
   { href: "/admin/inbox", label: "AI drafts inbox" },
+  { href: "/admin/reports", label: "Reports" },
   { href: "/admin/quizzes", label: "Quiz bank" },
   { href: "/admin/media", label: "Photos" },
   { href: "/admin/team", label: "Team", adminOnly: true },
@@ -25,6 +26,15 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const { state, signOutNow, getToken } = useSession();
   const pathname = usePathname();
   const [inboxCount, setInboxCount] = useState<number | null>(null);
+  const [openReports, setOpenReports] = useState<number | null>(null);
+  const [countsTick, setCountsTick] = useState(0);
+
+  // Pages fire "cms:counts" after changing something the nav badges count.
+  useEffect(() => {
+    const bump = () => setCountsTick((n) => n + 1);
+    window.addEventListener("cms:counts", bump);
+    return () => window.removeEventListener("cms:counts", bump);
+  }, []);
 
   const signedIn = state.kind === "signedIn";
   useEffect(() => {
@@ -37,7 +47,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     )
       .then((lists) => setInboxCount(lists.reduce((n, l) => n + l.total, 0)))
       .catch(() => setInboxCount(null));
-  }, [signedIn, getToken, pathname]);
+    apiFetch<AdminReportList>(getToken, "/admin/reports?status=OPEN")
+      .then((l) => setOpenReports(l.total))
+      .catch(() => setOpenReports(null));
+  }, [signedIn, getToken, pathname, countsTick]);
 
   if (state.kind === "loading") {
     return (
@@ -86,6 +99,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               {item.href === "/admin/inbox" && inboxCount ? (
                 <span className="cms-count" aria-label={`${inboxCount} waiting`}>
                   {inboxCount}
+                </span>
+              ) : null}
+              {item.href === "/admin/reports" && openReports ? (
+                <span className="cms-count" aria-label={`${openReports} open`}>
+                  {openReports}
                 </span>
               ) : null}
             </Link>

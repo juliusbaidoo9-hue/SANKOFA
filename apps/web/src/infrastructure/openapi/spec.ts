@@ -8,6 +8,12 @@ import {
   AdminUserListResponseSchema,
   AdminUserResponseSchema,
   ChangeRoleRequestSchema,
+  AdminReportListResponseSchema,
+  AdminReportResponseSchema,
+  ContentQualityResponseSchema,
+  ReportCardRequestSchema,
+  ReportCardResponseSchema,
+  ResolveReportRequestSchema,
   MediaAssetResponseSchema,
   MediaListResponseSchema,
   AuditHistoryResponseSchema,
@@ -182,6 +188,12 @@ export function buildOpenApiSpec(serverUrl = "/api/v1") {
         AdminUserListResponse: fromZod(AdminUserListResponseSchema),
         ChangeRoleRequest: fromZod(ChangeRoleRequestSchema),
         AdminUserResponse: fromZod(AdminUserResponseSchema),
+        ReportCardRequest: fromZod(ReportCardRequestSchema),
+        ReportCardResponse: fromZod(ReportCardResponseSchema),
+        AdminReportListResponse: fromZod(AdminReportListResponseSchema),
+        AdminReportResponse: fromZod(AdminReportResponseSchema),
+        ResolveReportRequest: fromZod(ResolveReportRequestSchema),
+        ContentQualityResponse: fromZod(ContentQualityResponseSchema),
       },
     },
     paths: {
@@ -345,6 +357,21 @@ export function buildOpenApiSpec(serverUrl = "/api/v1") {
           requestBody: { required: false, content: json(ref("CompleteCardRequest")) },
           responses: {
             "200": { description: "OK", content: json(ref("CompleteCardResponse")) },
+            ...errorResponses(["400", "401", "403", "404"]),
+          },
+        },
+      },
+      "/cards/{cardId}/reports": {
+        post: {
+          tags: ["Feed"],
+          summary: "Report a mistake on a card",
+          description:
+            "One report per learner per card; sending again updates it and reopens it. Reason OTHER needs a message. Editors never see who sent it.",
+          security: [{ BearerAuth: [] }],
+          parameters: [uuidPath("cardId")],
+          requestBody: { required: true, content: json(ref("ReportCardRequest")) },
+          responses: {
+            "201": { description: "Received", content: json(ref("ReportCardResponse")) },
             ...errorResponses(["400", "401", "403", "404"]),
           },
         },
@@ -578,6 +605,53 @@ export function buildOpenApiSpec(serverUrl = "/api/v1") {
           responses: {
             "200": { description: "Changed", content: json(ref("AdminUserResponse")) },
             ...errorResponses(["400", "401", "403", "404"]),
+          },
+        },
+      },
+      "/admin/reports": {
+        get: {
+          tags: ["Admin"],
+          summary: "Mistake reports queue",
+          description:
+            "Learner reports by status (default OPEN), optionally for one card, with counts per status.",
+          security: [{ BearerAuth: [] }],
+          parameters: ["status", "cardId", "page"].map((name) => ({
+            name,
+            in: "query",
+            required: false,
+            schema: { type: "string" },
+          })),
+          responses: {
+            "200": { description: "OK", content: json(ref("AdminReportListResponse")) },
+            ...errorResponses(["400", "401", "403"]),
+          },
+        },
+      },
+      "/admin/reports/{reportId}": {
+        put: {
+          tags: ["Admin"],
+          summary: "Confirm or dismiss a report (editors)",
+          description:
+            "CONFIRMED counts towards the accuracy score when the reason is a factual error. Audit-logged.",
+          security: [{ BearerAuth: [] }],
+          parameters: [uuidPath("reportId")],
+          requestBody: { required: true, content: json(ref("ResolveReportRequest")) },
+          responses: {
+            "200": { description: "Resolved", content: json(ref("AdminReportResponse")) },
+            ...errorResponses(["400", "401", "403", "404"]),
+          },
+        },
+      },
+      "/admin/quality": {
+        get: {
+          tags: ["Admin"],
+          summary: "Accuracy score",
+          description:
+            "Cards with a confirmed error (wrong fact, out of date, typo, broken link) in the last 30 days, per 1,000 live cards.",
+          security: [{ BearerAuth: [] }],
+          responses: {
+            "200": { description: "OK", content: json(ref("ContentQualityResponse")) },
+            ...errorResponses(["401", "403"]),
           },
         },
       },

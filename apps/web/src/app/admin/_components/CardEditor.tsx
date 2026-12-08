@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import type { AdminReport, AdminReportList } from "@sankofa/contracts";
 import {
   CardTypeSchema,
   ClaimKindSchema,
@@ -41,6 +42,7 @@ import {
   WORLD_LABEL,
   formatDateTime,
 } from "../_lib/labels";
+import { REPORT_REASON_LABEL } from "../_lib/labels";
 import { useMe, useSession } from "../_lib/session";
 import { AiBadge, StatusBadge } from "./Badges";
 import { BodyFields } from "./BodyFields";
@@ -87,6 +89,7 @@ export function CardEditor({
   const [note, setNote] = useState("");
   const [publishAt, setPublishAt] = useState("");
   const [history, setHistory] = useState<AuditEntry[]>([]);
+  const [openReports, setOpenReports] = useState<AdminReport[]>([]);
 
   const editable = me.canEdit && (card ? card.editable : true);
   const dirty = JSON.stringify(toInput(form)) !== saved;
@@ -102,6 +105,14 @@ export function CardEditor({
   useEffect(() => {
     if (card) void loadHistory(card.id).catch(() => undefined);
   }, [card, loadHistory]);
+
+  const cardId = card?.id;
+  useEffect(() => {
+    if (!cardId) return;
+    apiFetch<AdminReportList>(getToken, `/admin/reports?status=OPEN&cardId=${cardId}`)
+      .then((l) => setOpenReports(l.items))
+      .catch(() => setOpenReports([]));
+  }, [cardId, getToken]);
 
   // Warn before leaving with unsaved edits.
   useEffect(() => {
@@ -247,6 +258,24 @@ export function CardEditor({
         <div className="notice notice-info">
           This card is {STATUS_LABEL[card.status].toLowerCase()}, so it is locked. Use{" "}
           <strong>Back to draft</strong> to change it.
+        </div>
+      )}
+
+      {openReports.length > 0 && (
+        <div className="notice notice-warn" role="status">
+          <strong>
+            {openReports.length} open mistake report{openReports.length === 1 ? "" : "s"} from
+            learners:
+          </strong>
+          <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>
+            {openReports.map((r) => (
+              <li key={r.id}>
+                {REPORT_REASON_LABEL[r.reason]}
+                {r.message ? `: ${r.message}` : ""}
+              </li>
+            ))}
+          </ul>
+          <Link href="/admin/reports">Review in Reports</Link>
         </div>
       )}
 

@@ -14,6 +14,10 @@ const { GET: listUsers } = await import("./users/route");
 const { PUT: changeRole } = await import("./users/[userId]/role/route");
 const { POST: upload } = await import("./media/route");
 const { GET: mediaFile } = await import("../media/files/[...key]/route");
+const { GET: listReports } = await import("./reports/route");
+const { PUT: resolveReport } = await import("./reports/[reportId]/route");
+const { GET: quality } = await import("./quality/route");
+const { POST: reportCard } = await import("../cards/[cardId]/reports/route");
 
 const ID = "7f1c0f43-3f39-4a4b-9a43-2a0b1f8b5a10";
 const as = (role: string) => ({ userId: ID, firebaseUid: "f1", role, isNewUser: false });
@@ -160,5 +164,44 @@ describe("/api/v1/admin/users and /admin/media", () => {
       params: Promise.resolve({ key: ["..", "..", "package.json"] }),
     });
     expect(res.status).toBe(404);
+  });
+});
+
+describe("mistake reports", () => {
+  it("needs a signed-in learner and a known reason", async () => {
+    const ctx = { params: Promise.resolve({ cardId: ID }) };
+    const { UnauthorizedError } = await import("@/shared/errors/app-error");
+    authenticateRequest.mockRejectedValue(new UnauthorizedError("Missing Authorization header."));
+    const signedOut = await reportCard(
+      req(`/api/v1/cards/${ID}/reports`, { method: "POST", body: '{"reason":"TYPO"}', auth: "" }),
+      ctx,
+    );
+    expect(signedOut.status).toBe(401);
+    authenticateRequest.mockResolvedValue(as("LEARNER"));
+    const bad = await reportCard(
+      req(`/api/v1/cards/${ID}/reports`, { method: "POST", body: '{"reason":"BAD"}' }),
+      { params: Promise.resolve({ cardId: ID }) },
+    );
+    expect(bad.status).toBe(400);
+  });
+
+  it("keeps the queue and score to CMS staff, and resolving to editors", async () => {
+    authenticateRequest.mockResolvedValue(as("LEARNER"));
+    expect((await listReports(req("/api/v1/admin/reports"), undefined)).status).toBe(403);
+    expect((await quality(req("/api/v1/admin/quality"), undefined)).status).toBe(403);
+
+    authenticateRequest.mockResolvedValue(as("MODERATOR"));
+    const res = await resolveReport(
+      req(`/api/v1/admin/reports/${ID}`, { method: "PUT", body: '{"status":"CONFIRMED"}' }),
+      { params: Promise.resolve({ reportId: ID }) },
+    );
+    expect(res.status).toBe(403);
+
+    authenticateRequest.mockResolvedValue(as("EDITOR"));
+    const reopen = await resolveReport(
+      req(`/api/v1/admin/reports/${ID}`, { method: "PUT", body: '{"status":"OPEN"}' }),
+      { params: Promise.resolve({ reportId: ID }) },
+    );
+    expect(reopen.status).toBe(400);
   });
 });

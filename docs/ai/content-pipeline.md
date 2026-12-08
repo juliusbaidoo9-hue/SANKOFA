@@ -71,3 +71,6 @@ Draft ──► In review ──► Approved ──► Scheduled ──► Publi
 - **No direct auto-publish in MVP:** Even when scheduled jobs generate drafts, nothing bypasses the CMS status gate into `Published`.
 - **Execution architecture:** For MVP, scheduled pipeline jobs can be triggered via authenticated internal endpoints or lightweight cron invocations against the modular backend service layer. Heavy media/LLM batch workers are deferred until actual throughput justifies a separate worker process.
 - **Quality metric:** Track content accuracy via user-reported errors per 1,000 published items (`errors / 1,000 items`).
+  - Built: learners send `POST /api/v1/cards/{cardId}/reports` (reason: wrong fact, out of date, typo, broken link, offensive, other). One report per learner per card; sending again reopens it. Editors never see who sent it.
+  - The CMS **Reports** page lists open reports; editors confirm or dismiss each one (audit-logged). An open report also shows on the card editor.
+  - Score = cards with a confirmed *error* report (wrong fact, out of date, typo, broken link) in the last 30 days, per 1,000 live cards (`GET /api/v1/admin/quality`). Offensive or "other" reports are handled but don't count as accuracy errors.
