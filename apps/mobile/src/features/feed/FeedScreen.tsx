@@ -19,6 +19,8 @@ import { rewardMessage, streakLabel } from "../format";
 import { CardView } from "./cards/CardView";
 import { RewardToast } from "./RewardToast";
 import { cardCache } from "../../services/offline/storage";
+import { milestoneForReward, type Milestone } from "../share/milestone";
+import { ShareMilestoneSheet } from "../share/ShareMilestoneSheet";
 
 type FeedItem = { kind: "card"; card: FeedCard } | { kind: "caughtUp" };
 
@@ -36,6 +38,7 @@ export function FeedScreen() {
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [milestone, setMilestone] = useState<Milestone | null>(null);
   const loadingMore = useRef(false);
   const caughtUpShown = useRef(false);
 
@@ -114,6 +117,8 @@ export function FeedScreen() {
     (reward: Reward) => {
       setGamification(reward.summary);
       setToast(rewardMessage(reward));
+      const earned = milestoneForReward(reward);
+      if (earned) setMilestone(earned);
     },
     [setGamification],
   );
@@ -194,6 +199,7 @@ export function FeedScreen() {
           />
         )}
         <RewardToast message={toast} onHide={hideToast} />
+        <ShareMilestoneSheet milestone={milestone} onClose={() => setMilestone(null)} />
       </View>
     </SafeAreaView>
   );
