@@ -10,6 +10,8 @@ import { LEVEL_NAMES, streakLabel } from "../format";
 import { SettingsScreen } from "../settings/SettingsScreen";
 import { cardCache } from "../../services/offline/storage";
 import { SavedCardsViewer } from "./SavedCardsViewer";
+import { progressMilestone, type Milestone } from "../share/milestone";
+import { ShareMilestoneSheet } from "../share/ShareMilestoneSheet";
 
 /** Me: level, XP, streak, today's goal, saved cards, and the way into Settings. */
 export function MeScreen() {
@@ -18,6 +20,7 @@ export function MeScreen() {
   const [saved, setSaved] = useState<FeedCard[] | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
+  const [sharing, setSharing] = useState<Milestone | null>(null);
   const g = me.gamification;
 
   const [offline, setOffline] = useState(false);
@@ -132,10 +135,15 @@ export function MeScreen() {
         ))}
 
         <PrimaryButton
+          label="Share my progress"
+          onPress={() => setSharing(progressMilestone(g))}
+          style={styles.signOut}
+        />
+        <PrimaryButton
           label="Settings"
           variant="navy"
           onPress={() => setShowSettings(true)}
-          style={styles.signOut}
+          style={{ marginTop: t.spacing.sm }}
         />
         <PrimaryButton
           label="Sign out"
@@ -144,6 +152,7 @@ export function MeScreen() {
           style={{ marginTop: t.spacing.sm }}
         />
       </ScrollView>
+      <ShareMilestoneSheet milestone={sharing} onClose={() => setSharing(null)} />
     </SafeAreaView>
   );
 }
