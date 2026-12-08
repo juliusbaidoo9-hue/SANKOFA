@@ -69,6 +69,7 @@ Draft ──► In review ──► Approved ──► Scheduled ──► Publi
 
 - **Prompt templates must be versioned** in source control or database records so every AI-generated draft records which model and prompt version produced it.
 - **No direct auto-publish in MVP:** Even when scheduled jobs generate drafts, nothing bypasses the CMS status gate into `Published`.
+- **Built (stand-in parts):** `apps/web/src/modules/pipeline` runs gather → filter & rank → draft → AI drafts inbox via `POST /api/v1/internal/pipeline/run` (see ADR 0007). Only test stand-ins exist for sources and the model until accounts are set up.
 - **Execution architecture:** For MVP, scheduled pipeline jobs can be triggered via authenticated internal endpoints or lightweight cron invocations against the modular backend service layer. Heavy media/LLM batch workers are deferred until actual throughput justifies a separate worker process.
 - **Quality metric:** Track content accuracy via user-reported errors per 1,000 published items (`errors / 1,000 items`).
   - Built: learners send `POST /api/v1/cards/{cardId}/reports` (reason: wrong fact, out of date, typo, broken link, offensive, other). One report per learner per card; sending again reopens it. Editors never see who sent it.

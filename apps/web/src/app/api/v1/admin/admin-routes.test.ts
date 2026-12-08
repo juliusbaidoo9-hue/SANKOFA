@@ -18,6 +18,7 @@ const { GET: listReports } = await import("./reports/route");
 const { PUT: resolveReport } = await import("./reports/[reportId]/route");
 const { GET: quality } = await import("./quality/route");
 const { GET: schedule } = await import("./schedule/route");
+const { POST: runPipeline } = await import("../internal/pipeline/run/route");
 const { POST: reportCard } = await import("../cards/[cardId]/reports/route");
 
 const ID = "7f1c0f43-3f39-4a4b-9a43-2a0b1f8b5a10";
@@ -216,5 +217,36 @@ describe("/api/v1/admin/schedule", () => {
       400,
     );
     expect((await schedule(req("/api/v1/admin/schedule?days=90"), undefined)).status).toBe(400);
+  });
+});
+
+describe("/api/v1/internal/pipeline/run", () => {
+  it("needs the pipeline secret and a configured pipeline", async () => {
+    process.env.CONTENT_PIPELINE_SECRET = "s3cret-for-tests";
+    const noSecret = await runPipeline(
+      req("/api/v1/internal/pipeline/run", { method: "POST", body: "{}", auth: "Bearer nope" }),
+      undefined,
+    );
+    expect(noSecret.status).toBe(401);
+    delete process.env.CONTENT_PIPELINE_SOURCES;
+    const notSetUp = await runPipeline(
+      req("/api/v1/internal/pipeline/run", {
+        method: "POST",
+        body: "{}",
+        auth: "Bearer s3cret-for-tests",
+      }),
+      undefined,
+    );
+    expect(notSetUp.status).toBe(500);
+    const bad = await runPipeline(
+      req("/api/v1/internal/pipeline/run", {
+        method: "POST",
+        body: '{"maxDrafts":50}',
+        auth: "Bearer s3cret-for-tests",
+      }),
+      undefined,
+    );
+    expect(bad.status).toBe(400);
+    delete process.env.CONTENT_PIPELINE_SECRET;
   });
 });
