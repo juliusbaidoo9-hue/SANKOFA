@@ -709,3 +709,68 @@ select.role-select {
   width: auto;
   min-width: 150px;
 }
+
+/* Reports queue and accuracy score */
+.quality {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  flex-wrap: wrap;
+  background: var(--navy);
+  color: var(--cream);
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin-bottom: 20px;
+}
+.quality .muted {
+  color: #d9d4c8;
+  margin: 0;
+  max-width: 520px;
+}
+.quality-figure {
+  font-family: var(--font-display), sans-serif;
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--mint);
+  margin-right: 8px;
+}
+.quality-label {
+  font-weight: 600;
+}
+.report-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
+.report-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.report-card {
+  font-weight: 600;
+  color: var(--navy);
+  font-size: 16px;
+}
+.report-msg {
+  margin: 10px 0;
+  padding: 8px 12px;
+  border-left: 3px solid var(--coral);
+  background: var(--cream);
+}
+.report-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.report-actions .input {
+  flex: 1 1 240px;
+}
+.badge[class*="badge-REPORT-"] {
+  background: #fbe3e0;
+  color: var(--coral-text);
+}

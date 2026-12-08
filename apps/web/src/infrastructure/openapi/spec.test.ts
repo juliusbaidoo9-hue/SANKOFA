@@ -17,6 +17,7 @@ describe("OpenAPI spec", () => {
       "/onboarding/first-win",
       "/cards/{cardId}/complete",
       "/cards/{cardId}/interaction",
+      "/cards/{cardId}/reports",
       "/quiz-questions/{questionId}/answers",
       "/admin/me",
       "/admin/cards",
@@ -29,6 +30,9 @@ describe("OpenAPI spec", () => {
       "/admin/media/{mediaId}",
       "/admin/users",
       "/admin/users/{userId}/role",
+      "/admin/reports",
+      "/admin/reports/{reportId}",
+      "/admin/quality",
     ]) {
       expect(spec.paths).toHaveProperty([path]);
     }

@@ -54,6 +54,8 @@ model User {
   auditLogs        AuditLog[]
   checkedClaims    ContentClaim[]
   uploadedMedia    MediaAsset[]
+  contentReports   ContentReport[]      @relation("ReportAuthor")
+  resolvedReports  ContentReport[]      @relation("ReportResolver")
 
   @@map("users")
 }
@@ -224,6 +226,7 @@ model ContentCard {
   questions    QuizQuestion[]
   interactions CardInteraction[]
   claims       ContentClaim[]
+  reports      ContentReport[]
   image        MediaAsset?       @relation(fields: [imageId], references: [id], onDelete: Restrict)
 
   @@index([status, publishedAt(sort: Desc), id])
@@ -269,6 +272,46 @@ model MediaAsset {
 
   @@index([createdAt(sort: Desc)])
   @@map("media_assets")
+}
+
+enum ReportReason {
+  WRONG_FACT
+  OUT_OF_DATE
+  TYPO
+  BROKEN_LINK
+  OFFENSIVE
+  OTHER
+}
+
+enum ReportStatus {
+  OPEN
+  CONFIRMED
+  DISMISSED
+}
+
+/// A learner's "Report a mistake" on a card. One per learner per card; reporting again reopens it.
+/// Editors only see the report, never who sent it.
+model ContentReport {
+  id             String       @id @default(uuid()) @db.Uuid
+  cardId         String       @map("card_id") @db.Uuid
+  userId         String?      @map("user_id") @db.Uuid
+  reason         ReportReason
+  message        String?
+  status         ReportStatus @default(OPEN)
+  resolutionNote String?      @map("resolution_note")
+  resolvedById   String?      @map("resolved_by_id") @db.Uuid
+  resolvedAt     DateTime?    @map("resolved_at")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+
+  card       ContentCard @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  user       User?       @relation("ReportAuthor", fields: [userId], references: [id], onDelete: SetNull)
+  resolvedBy User?       @relation("ReportResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+
+  @@unique([cardId, userId])
+  @@index([status, createdAt(sort: Desc)])
+  @@index([cardId, status])
+  @@map("content_reports")
 }
 
 /// A factual claim in a card that must be fact-checked before approval.

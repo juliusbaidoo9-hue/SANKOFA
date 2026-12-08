@@ -93,3 +93,12 @@ export function formatDateTime(iso: string | null): string {
     minute: "2-digit",
   }).format(new Date(iso));
 }
+
+export const REPORT_REASON_LABEL: Record<import("@sankofa/contracts").ReportReason, string> = {
+  WRONG_FACT: "Wrong fact",
+  OUT_OF_DATE: "Out of date",
+  TYPO: "Typo",
+  BROKEN_LINK: "Broken link",
+  OFFENSIVE: "Offensive",
+  OTHER: "Something else",
+};
