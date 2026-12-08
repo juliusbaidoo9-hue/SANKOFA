@@ -14,6 +14,8 @@ import { Choice, ErrorText, PrimaryButton } from "../../../components/ui";
 import { sankofaTheme as t } from "../../../theme/tokens";
 import { sankofaApi } from "../../../services/api/sankofa";
 import { shareText } from "../../format";
+import { useSession } from "../../../app/session";
+import { cardCache } from "../../../services/offline/storage";
 import { QuizBlock } from "./QuizBlock";
 
 const TYPE_LABEL: Record<FeedCard["type"], string> = {
@@ -44,6 +46,8 @@ export function CardView(props: CardViewProps) {
   const [liked, setLiked] = useState(card.viewer?.liked ?? false);
   const [saved, setSaved] = useState(card.viewer?.saved ?? false);
   const [busy, setBusy] = useState(false);
+  const { state: session } = useSession();
+  const userId = session.status === "signedIn" ? session.me.id : null;
   const [error, setError] = useState<string | null>(null);
   const dark = card.type === "STORY_TRAILER" || card.type === "DAILY_PULSE";
 
@@ -73,6 +77,9 @@ export function CardView(props: CardViewProps) {
     else setSaved(next);
     try {
       await sankofaApi.setInteraction(card.id, { [flag]: next });
+      // Keep the offline copy of saved cards in step.
+      if (flag === "saved" && userId)
+        void cardCache.setSaved(userId, card, next).catch(() => undefined);
     } catch {
       if (flag === "liked") setLiked(!next);
       else setSaved(!next);

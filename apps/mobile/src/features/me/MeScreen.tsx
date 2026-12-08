@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { FeedCard } from "@sankofa/contracts";
 import { PrimaryButton, ProgressBar } from "../../components/ui";
@@ -8,6 +8,8 @@ import { sankofaApi } from "../../services/api/sankofa";
 import { sankofaTheme as t } from "../../theme/tokens";
 import { LEVEL_NAMES, streakLabel } from "../format";
 import { SettingsScreen } from "../settings/SettingsScreen";
+import { cardCache } from "../../services/offline/storage";
+import { SavedCardsViewer } from "./SavedCardsViewer";
 
 /** Me: level, XP, streak, today's goal, saved cards, and the way into Settings. */
 export function MeScreen() {
@@ -18,13 +20,21 @@ export function MeScreen() {
   const [showSettings, setShowSettings] = useState(false);
   const g = me.gamification;
 
+  const [offline, setOffline] = useState(false);
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+
   const loadSaved = useCallback(async () => {
     try {
-      setSaved(await sankofaApi.getSaved());
+      const cards = await sankofaApi.getSaved();
+      setSaved(cards);
+      setOffline(false);
+      void cardCache.replaceSaved(me.id, cards).catch(() => undefined);
     } catch {
-      setSaved([]);
+      // No connection: show the copy kept on the phone.
+      setSaved(await cardCache.loadSaved(me.id));
+      setOffline(true);
     }
-  }, []);
+  }, [me.id]);
 
   useEffect(() => {
     void loadSaved();
@@ -37,6 +47,11 @@ export function MeScreen() {
   }
 
   if (showSettings) return <SettingsScreen onClose={() => setShowSettings(false)} />;
+  if (openIndex !== null && saved) {
+    return (
+      <SavedCardsViewer cards={saved} startIndex={openIndex} onClose={() => setOpenIndex(null)} />
+    );
+  }
 
   const goalPct = g.today.goalSeconds ? g.today.secondsLearned / g.today.goalSeconds : 0;
 
@@ -99,11 +114,21 @@ export function MeScreen() {
         {saved?.length === 0 && (
           <Text style={styles.small}>Tap Save on any card to keep it here.</Text>
         )}
-        {saved?.map((c) => (
-          <View key={c.id} style={styles.savedRow}>
+        {offline && saved && saved.length > 0 && (
+          <Text style={styles.small}>
+            You're offline. These are the copies saved on your phone.
+          </Text>
+        )}
+        {saved?.map((c, i) => (
+          <Pressable
+            key={c.id}
+            accessibilityRole="button"
+            onPress={() => setOpenIndex(i)}
+            style={({ pressed }) => [styles.savedRow, pressed && { opacity: 0.7 }]}
+          >
             <Text style={styles.savedTitle}>{c.title}</Text>
             <Text style={styles.small}>{c.type.replaceAll("_", " ").toLowerCase()}</Text>
-          </View>
+          </Pressable>
         ))}
 
         <PrimaryButton
