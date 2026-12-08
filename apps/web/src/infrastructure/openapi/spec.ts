@@ -1,4 +1,6 @@
 import {
+  AccountDeletionResponseSchema,
+  RequestAccountDeletionSchema,
   CardInteractionResponseSchema,
   CompleteCardRequestSchema,
   CompleteCardResponseSchema,
@@ -141,6 +143,8 @@ export function buildOpenApiSpec(serverUrl = "/api/v1") {
           },
         },
         MeResponse: fromZod(MeResponseSchema),
+        RequestAccountDeletion: fromZod(RequestAccountDeletionSchema),
+        AccountDeletionResponse: fromZod(AccountDeletionResponseSchema),
         UpdateProfileRequest: fromZod(UpdateProfileRequestSchema),
         GamificationSummaryResponse: fromZod(GamificationSummaryResponseSchema),
         FeedResponse: fromZod(FeedResponseSchema),
@@ -227,6 +231,23 @@ export function buildOpenApiSpec(serverUrl = "/api/v1") {
           requestBody: { required: true, content: json(ref("UpdateProfileRequest")) },
           responses: {
             "200": { description: "Updated", content: json(ref("MeResponse")) },
+            ...errorResponses(["400", "401", "403"]),
+          },
+        },
+      },
+      "/me/account-deletion": {
+        post: {
+          tags: ["Users"],
+          summary: "Delete my account",
+          description:
+            'Deactivates the account immediately and signs out every device. Personal data is deleted within 30 days (Ghana Data Protection Act). Body must be `{ "confirm": "DELETE" }`.',
+          security: [{ BearerAuth: [] }],
+          requestBody: { required: true, content: json(ref("RequestAccountDeletion")) },
+          responses: {
+            "202": {
+              description: "Deletion scheduled",
+              content: json(ref("AccountDeletionResponse")),
+            },
             ...errorResponses(["400", "401", "403"]),
           },
         },

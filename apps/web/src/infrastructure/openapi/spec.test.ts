@@ -9,6 +9,7 @@ describe("OpenAPI spec", () => {
       "/auth/session",
       "/me",
       "/me/profile",
+      "/me/account-deletion",
       "/me/gamification",
       "/me/saved",
       "/feed",

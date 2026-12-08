@@ -74,3 +74,18 @@ export async function verifyFirebaseIdToken(
     throw new UnauthorizedError("Invalid or expired authentication token.");
   }
 }
+
+/** Firebase-backed revoker used by account deletion. */
+export const firebaseIdentityRevoker = {
+  async revokeSessions(firebaseUid: string): Promise<void> {
+    await getAuth(getFirebaseAdminApp()).revokeRefreshTokens(firebaseUid);
+  },
+  async deleteIdentity(firebaseUid: string): Promise<void> {
+    try {
+      await getAuth(getFirebaseAdminApp()).deleteUser(firebaseUid);
+    } catch (error) {
+      // Already gone is fine: the goal is that it no longer exists.
+      if ((error as { code?: string } | null)?.code !== "auth/user-not-found") throw error;
+    }
+  },
+};

@@ -4,3 +4,9 @@
  * and account deletion workflows (Ghana Data Protection Act 30-day SLA).
  */
 export { getLearnerContext, getMe, toUserProfile, updateMyProfile } from "./users.service";
+export {
+  ACCOUNT_PURGE_GRACE_DAYS,
+  purgeDeletedAccounts,
+  requestAccountDeletion,
+  type IdentityRevoker,
+} from "./account-deletion.service";

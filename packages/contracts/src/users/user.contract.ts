@@ -49,6 +49,17 @@ export const MvpWorldSchema = WorldSchema.refine((w) => MVP_WORLDS.includes(w), 
   message: "This world is not available yet.",
 });
 
+/** Me > Settings toggles. */
+export const UserSettingsSchema = z.object({
+  dailyReminderEnabled: z.boolean(),
+  /** 8 PM nudge when today's goal isn't met yet. */
+  streakReminderEnabled: z.boolean(),
+  dataSaver: z.boolean(),
+  darkMode: z.boolean(),
+  analyticsConsent: z.boolean(),
+});
+export type UserSettings = z.infer<typeof UserSettingsSchema>;
+
 export const UserProfileSchema = z.object({
   firstName: z.string().nullable(),
   avatarUrl: z.string().url().nullable(),
@@ -62,6 +73,7 @@ export const UserProfileSchema = z.object({
   reminderTime: ReminderTimeSchema.nullable(),
   timeZone: z.string(),
   onboardingCompleted: z.boolean(),
+  settings: UserSettingsSchema,
 });
 export type UserProfile = z.infer<typeof UserProfileSchema>;
 
@@ -93,7 +105,32 @@ export const UpdateProfileRequestSchema = z
     reminderTime: ReminderTimeSchema,
     timeZone: TimeZoneSchema,
     completeOnboarding: z.literal(true),
+    dailyReminderEnabled: z.boolean(),
+    streakReminderEnabled: z.boolean(),
+    dataSaver: z.boolean(),
+    darkMode: z.boolean(),
+    analyticsConsent: z.boolean(),
   })
   .partial()
   .strict();
 export type UpdateProfileRequest = z.infer<typeof UpdateProfileRequestSchema>;
+
+/* ---------- Account deletion (Ghana Data Protection Act, 30-day SLA) ---------- */
+
+export const ACCOUNT_DELETION_SLA_DAYS = 30;
+
+export const RequestAccountDeletionSchema = z
+  .object({
+    /** The learner must type DELETE to confirm. */
+    confirm: z.literal("DELETE"),
+  })
+  .strict();
+export type RequestAccountDeletion = z.infer<typeof RequestAccountDeletionSchema>;
+
+export const AccountDeletionResultSchema = z.object({
+  requestedAt: z.string().datetime(),
+  /** Latest date by which personal data is deleted. */
+  deleteBy: z.string().datetime(),
+});
+export type AccountDeletionResult = z.infer<typeof AccountDeletionResultSchema>;
+export const AccountDeletionResponseSchema = createApiSuccessSchema(AccountDeletionResultSchema);

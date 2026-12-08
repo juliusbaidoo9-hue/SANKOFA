@@ -35,12 +35,14 @@ enum UserRole {
 }
 
 model User {
-  id        String    @id @default(uuid()) @db.Uuid
-  role      UserRole  @default(LEARNER)
-  isActive  Boolean   @default(true) @map("is_active")
-  createdAt DateTime  @default(now()) @map("created_at")
-  updatedAt DateTime  @updatedAt @map("updated_at")
-  deletedAt DateTime? @map("deleted_at")
+  id                  String    @id @default(uuid()) @db.Uuid
+  role                UserRole  @default(LEARNER)
+  isActive            Boolean   @default(true) @map("is_active")
+  createdAt           DateTime  @default(now()) @map("created_at")
+  updatedAt           DateTime  @updatedAt @map("updated_at")
+  deletedAt           DateTime? @map("deleted_at")
+  /// Set when the learner asks to delete their account; data is purged within 30 days.
+  deletionRequestedAt DateTime? @map("deletion_requested_at")
 
   authIdentities   AuthIdentity[]
   profile          UserProfile?
@@ -84,6 +86,14 @@ model UserProfile {
   businessStage         BusinessStage? @map("business_stage")
   teamSize              TeamSize?      @map("team_size")
   onboardingCompletedAt DateTime?      @map("onboarding_completed_at")
+  /// Me > Settings. Push toggles are honoured by the app's local scheduler.
+  dailyReminderEnabled  Boolean        @default(true) @map("daily_reminder_enabled")
+  streakReminderEnabled Boolean        @default(true) @map("streak_reminder_enabled")
+  dataSaver             Boolean        @default(false) @map("data_saver")
+  darkMode              Boolean        @default(false) @map("dark_mode")
+  /// Ghana Data Protection Act: no non-essential analytics until granted.
+  analyticsConsent      Boolean        @default(false) @map("analytics_consent")
+  analyticsConsentAt    DateTime?      @map("analytics_consent_at")
   createdAt             DateTime       @default(now()) @map("created_at")
   updatedAt             DateTime       @updatedAt @map("updated_at")
 
