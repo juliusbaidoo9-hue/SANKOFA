@@ -1,0 +1,449 @@
+import React, { useState } from "react";
+import {
+  FlatList,
+  Pressable,
+  ScrollView,
+  Share,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+} from "react-native";
+import type { FeedCard, Reward } from "@sankofa/contracts";
+import { Choice, ErrorText, PrimaryButton } from "../../../components/ui";
+import { sankofaTheme as t } from "../../../theme/tokens";
+import { sankofaApi } from "../../../services/api/sankofa";
+import { shareText } from "../../format";
+import { QuizBlock } from "./QuizBlock";
+
+const TYPE_LABEL: Record<FeedCard["type"], string> = {
+  DAILY_PULSE: "DAILY PULSE",
+  SKILL_BITE: "SKILL BITE",
+  FRAMEWORK: "FRAMEWORK",
+  QUIZ: "QUIZ",
+  DILEMMA: "WHAT WOULD YOU DO?",
+  STORY_TRAILER: "STORY",
+};
+
+export interface CardViewProps {
+  card: FeedCard;
+  height: number;
+  /** Guest preview: no actions, answering prompts sign-up. */
+  guest?: { onSignUp: () => void };
+  onReward?: (reward: Reward) => void;
+  onCompleted?: (cardId: string) => void;
+}
+
+/**
+ * One full-screen card in the vertical feed. Every type shares the same frame
+ * (label, title, body, actions) so learning units never feel like a separate app.
+ */
+export function CardView(props: CardViewProps) {
+  const { card } = props;
+  const [completed, setCompleted] = useState(card.viewer?.completed ?? false);
+  const [liked, setLiked] = useState(card.viewer?.liked ?? false);
+  const [saved, setSaved] = useState(card.viewer?.saved ?? false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const dark = card.type === "STORY_TRAILER" || card.type === "DAILY_PULSE";
+
+  async function complete(choiceIndex?: number) {
+    if (props.guest) return props.guest.onSignUp();
+    setBusy(true);
+    setError(null);
+    try {
+      const result = await sankofaApi.completeCard(
+        card.id,
+        choiceIndex === undefined ? {} : { choiceIndex },
+      );
+      setCompleted(true);
+      props.onReward?.(result.reward);
+      props.onCompleted?.(card.id);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Couldn't save your progress.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function toggle(flag: "liked" | "saved") {
+    if (props.guest) return props.guest.onSignUp();
+    const next = flag === "liked" ? !liked : !saved;
+    if (flag === "liked") setLiked(next);
+    else setSaved(next);
+    try {
+      await sankofaApi.setInteraction(card.id, { [flag]: next });
+    } catch {
+      if (flag === "liked") setLiked(!next);
+      else setSaved(!next);
+    }
+  }
+
+  function share() {
+    const line =
+      card.type === "SKILL_BITE"
+        ? `Try this today: ${card.body.tryThisToday}`
+        : card.type === "DAILY_PULSE"
+          ? card.body.headline
+          : card.type === "STORY_TRAILER"
+            ? card.body.hook
+            : card.type === "DILEMMA"
+              ? card.body.scenario
+              : card.type === "FRAMEWORK"
+                ? card.body.name
+                : (card.questions[0]?.prompt ?? "");
+    void Share.share({ message: shareText(card.title, line) });
+  }
+
+  return (
+    <View style={[styles.card, { height: props.height }, dark ? styles.dark : styles.light]}>
+      <ScrollView
+        contentContainerStyle={styles.scroll}
+        showsVerticalScrollIndicator={false}
+        nestedScrollEnabled
+      >
+        <Text style={[styles.eyebrow, dark && { color: t.colors.coral }]}>
+          {TYPE_LABEL[card.type]}
+        </Text>
+        <Text style={[styles.title, dark && { color: t.colors.white }]} accessibilityRole="header">
+          {card.title}
+        </Text>
+
+        <CardBody
+          card={card}
+          dark={dark}
+          completed={completed}
+          busy={busy}
+          onComplete={complete}
+          guest={props.guest}
+          onReward={props.onReward}
+        />
+
+        <ErrorText message={error} />
+
+        {card.source && (
+          <Text style={[styles.meta, dark && styles.metaDark]}>Source: {card.source.name}</Text>
+        )}
+        {card.disclaimer && (
+          <Text style={[styles.meta, dark && styles.metaDark]}>{card.disclaimer}</Text>
+        )}
+      </ScrollView>
+
+      <View style={styles.actions}>
+        <Action
+          label={liked ? "Liked" : "Like"}
+          active={liked}
+          dark={dark}
+          onPress={() => void toggle("liked")}
+        />
+        <Action
+          label={saved ? "Saved" : "Save"}
+          active={saved}
+          dark={dark}
+          onPress={() => void toggle("saved")}
+        />
+        <Action label="Share" active={false} dark={dark} onPress={share} />
+        {completed && <Text style={[styles.done, dark && { color: t.colors.mint }]}>Done</Text>}
+      </View>
+    </View>
+  );
+}
+
+function Action(props: { label: string; active: boolean; dark: boolean; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected: props.active }}
+      onPress={props.onPress}
+      style={({ pressed }) => [styles.action, pressed && { opacity: 0.7 }]}
+    >
+      <Text
+        style={[
+          styles.actionText,
+          props.dark && { color: t.colors.offWhite },
+          props.active && { color: t.colors.coral },
+        ]}
+      >
+        {props.label}
+      </Text>
+    </Pressable>
+  );
+}
+
+function CardBody(props: {
+  card: FeedCard;
+  dark: boolean;
+  completed: boolean;
+  busy: boolean;
+  onComplete: (choiceIndex?: number) => Promise<void> | void;
+  guest?: { onSignUp: () => void };
+  onReward?: (reward: Reward) => void;
+}) {
+  const { card, dark, completed, busy } = props;
+  const textStyle = [styles.body, dark && { color: t.colors.offWhite }];
+  const doneButton = (label: string) =>
+    completed ? null : (
+      <PrimaryButton
+        label={label}
+        onPress={() => void props.onComplete()}
+        loading={busy}
+        style={styles.cta}
+      />
+    );
+  const quiz =
+    card.questions.length > 0 ? (
+      <QuizBlock
+        questions={card.questions}
+        dark={dark}
+        onGuestTap={props.guest?.onSignUp}
+        onReward={props.onReward}
+        onAllCorrect={() => {
+          if (!completed) void props.onComplete();
+        }}
+      />
+    ) : null;
+
+  switch (card.type) {
+    case "DAILY_PULSE":
+      return (
+        <View>
+          <Text style={[styles.headline, { color: t.colors.white }]}>{card.body.headline}</Text>
+          <Text style={textStyle}>{card.body.text}</Text>
+          <Text style={[styles.label, { color: t.colors.coral }]}>Why it matters</Text>
+          <Text style={textStyle}>{card.body.whyItMatters}</Text>
+          {quiz}
+          {doneButton("Got it")}
+        </View>
+      );
+    case "STORY_TRAILER":
+      return (
+        <View>
+          <Text style={[styles.headline, { color: t.colors.white }]}>{card.body.hook}</Text>
+          <Text style={textStyle}>{card.body.text}</Text>
+          {quiz}
+          {card.questions.length === 0 && doneButton("Got it")}
+        </View>
+      );
+    case "SKILL_BITE":
+      return (
+        <SkillBite
+          card={card}
+          completed={completed}
+          busy={busy}
+          onComplete={() => props.onComplete()}
+        />
+      );
+    case "FRAMEWORK":
+      return (
+        <View>
+          <Text style={styles.headline}>{card.body.name}</Text>
+          {card.body.steps.map((s, i) => (
+            <View key={s.label} style={styles.step}>
+              <Text style={styles.stepNum}>{i + 1}</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.stepLabel}>{s.label}</Text>
+                <Text style={styles.body}>{s.text}</Text>
+              </View>
+            </View>
+          ))}
+          {card.body.example && (
+            <Text style={[styles.body, styles.example]}>{card.body.example}</Text>
+          )}
+          {quiz}
+          {doneButton("Got it")}
+        </View>
+      );
+    case "QUIZ":
+      return (
+        <View>
+          {card.body.intro && <Text style={styles.body}>{card.body.intro}</Text>}
+          {quiz}
+        </View>
+      );
+    case "DILEMMA":
+      return (
+        <Dilemma
+          card={card}
+          completed={completed}
+          busy={busy}
+          onChoose={(i) => props.onComplete(i)}
+        />
+      );
+  }
+}
+
+function SkillBite(props: {
+  card: Extract<FeedCard, { type: "SKILL_BITE" }>;
+  completed: boolean;
+  busy: boolean;
+  onComplete: () => void;
+}) {
+  const { width } = useWindowDimensions();
+  const slideWidth = width - t.spacing.lg * 2;
+  const [index, setIndex] = useState(0);
+  const slides = props.card.body.slides;
+  const onLast = index >= slides.length - 1;
+
+  return (
+    <View>
+      <FlatList
+        data={slides}
+        keyExtractor={(s) => s.heading}
+        horizontal
+        pagingEnabled
+        nestedScrollEnabled
+        showsHorizontalScrollIndicator={false}
+        style={{ width: slideWidth }}
+        onMomentumScrollEnd={(e) =>
+          setIndex(Math.round(e.nativeEvent.contentOffset.x / slideWidth))
+        }
+        renderItem={({ item }) => (
+          <View style={[styles.slide, { width: slideWidth }]}>
+            <Text style={styles.slideHeading}>{item.heading}</Text>
+            <Text style={styles.body}>{item.text}</Text>
+          </View>
+        )}
+      />
+      <Text style={styles.counter}>
+        {index + 1} / {slides.length} {onLast ? "" : "· swipe for more"}
+      </Text>
+      {onLast && (
+        <View style={styles.tryBox}>
+          <Text style={styles.label}>Try this today</Text>
+          <Text style={styles.body}>{props.card.body.tryThisToday}</Text>
+        </View>
+      )}
+      {onLast && !props.completed && (
+        <PrimaryButton
+          label="I'll try it"
+          onPress={props.onComplete}
+          loading={props.busy}
+          style={styles.cta}
+        />
+      )}
+    </View>
+  );
+}
+
+function Dilemma(props: {
+  card: Extract<FeedCard, { type: "DILEMMA" }>;
+  completed: boolean;
+  busy: boolean;
+  onChoose: (index: number) => Promise<void> | void;
+}) {
+  const [choice, setChoice] = useState<number | null>(null);
+  const picked = choice === null ? null : props.card.body.choices[choice];
+  return (
+    <View>
+      <Text style={styles.body}>{props.card.body.scenario}</Text>
+      <View style={{ marginTop: t.spacing.sm }}>
+        {props.card.body.choices.map((c, i) => (
+          <Choice
+            key={c.text}
+            label={c.text}
+            selected={choice === i}
+            disabled={choice !== null || props.busy}
+            onPress={() => {
+              setChoice(i);
+              void props.onChoose(i);
+            }}
+          />
+        ))}
+      </View>
+      {picked && (
+        <View style={styles.tryBox}>
+          <Text style={styles.body}>{picked.reveal}</Text>
+          <Text style={[styles.label, { marginTop: t.spacing.sm }]}>The takeaway</Text>
+          <Text style={styles.body}>{props.card.body.frameworkTakeaway}</Text>
+        </View>
+      )}
+      {!picked && props.completed && (
+        <Text style={[styles.body, styles.example]}>{props.card.body.frameworkTakeaway}</Text>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { width: "100%", paddingHorizontal: t.spacing.lg },
+  light: { backgroundColor: t.colors.offWhite },
+  dark: { backgroundColor: t.colors.navy },
+  scroll: {
+    paddingTop: t.spacing.xl,
+    paddingBottom: t.spacing.lg,
+    flexGrow: 1,
+    justifyContent: "center",
+  },
+  eyebrow: {
+    fontSize: 12,
+    fontWeight: "700",
+    letterSpacing: 1.2,
+    color: t.colors.coral,
+    marginBottom: t.spacing.xs,
+  },
+  title: {
+    fontSize: t.typography.h1,
+    fontWeight: "700",
+    color: t.colors.navy,
+    lineHeight: 34,
+    marginBottom: t.spacing.md,
+  },
+  headline: {
+    fontSize: 20,
+    fontWeight: "700",
+    color: t.colors.navy,
+    lineHeight: 27,
+    marginBottom: t.spacing.sm,
+  },
+  body: { fontSize: 17, lineHeight: 26, color: t.colors.charcoal },
+  label: {
+    fontSize: 13,
+    fontWeight: "700",
+    letterSpacing: 0.8,
+    color: t.colors.navy,
+    marginTop: t.spacing.md,
+    marginBottom: 4,
+  },
+  step: { flexDirection: "row", gap: t.spacing.sm, marginBottom: t.spacing.sm },
+  stepNum: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: t.colors.navy,
+    color: t.colors.white,
+    textAlign: "center",
+    lineHeight: 28,
+    fontWeight: "700",
+    overflow: "hidden",
+  },
+  stepLabel: { fontSize: 16, fontWeight: "700", color: t.colors.navy },
+  example: { marginTop: t.spacing.sm, fontStyle: "italic", color: t.colors.mutedText },
+  slide: { paddingRight: t.spacing.md },
+  slideHeading: {
+    fontSize: 20,
+    fontWeight: "700",
+    color: t.colors.navy,
+    marginBottom: t.spacing.xs,
+  },
+  counter: { fontSize: 13, color: t.colors.mutedText, marginTop: t.spacing.sm },
+  tryBox: {
+    backgroundColor: t.colors.lightGrey,
+    borderRadius: t.radius.card,
+    padding: t.spacing.md,
+    marginTop: t.spacing.md,
+  },
+  cta: { marginTop: t.spacing.lg },
+  meta: { fontSize: 13, color: t.colors.mutedText, marginTop: t.spacing.md, lineHeight: 19 },
+  metaDark: { color: t.colors.mutedOnNavy },
+  actions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: t.spacing.xs,
+    paddingVertical: t.spacing.xs,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: "#C9C9C4",
+  },
+  action: { minHeight: 44, minWidth: 64, justifyContent: "center" },
+  actionText: { fontSize: 15, fontWeight: "600", color: t.colors.navy },
+  done: { marginLeft: "auto", fontSize: 14, fontWeight: "700", color: "#1F7A55" },
+});

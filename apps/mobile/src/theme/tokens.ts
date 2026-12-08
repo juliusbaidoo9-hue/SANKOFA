@@ -5,6 +5,8 @@ import { Platform } from "react-native";
  * Typography uses clean, high-readability standard sans-serif fonts (Roboto on
  * Android, SF Pro / System on iOS) rather than serif display fonts.
  */
+export const SLOGAN = "Learn it. Build it. Your pocket MBA.";
+
 export const sankofaTheme = {
   colors: {
     navy: "#14213D",
@@ -14,6 +16,11 @@ export const sankofaTheme = {
     lightGrey: "#E9E9E6",
     charcoal: "#2B2B2B",
     errorRed: "#D64545",
+    white: "#FFFFFF",
+    /** Secondary text on off-white; 6.9:1 contrast. */
+    mutedText: "#5A5A5A",
+    /** Secondary text on navy; 7.4:1 contrast. */
+    mutedOnNavy: "#B8C0D2",
   },
   spacing: {
     xs: 8,

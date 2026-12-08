@@ -66,6 +66,7 @@ export async function getFeedPage(
   let cards: CardWithQuestions[] = [];
   let next: FeedCursor | null = null;
   let caughtUp = cursor.phase === "evergreen";
+  let evergreenStartIndex: number | null = null;
 
   if (cursor.phase === "fresh") {
     const rows = await findFreshCards(db, {
@@ -92,6 +93,7 @@ export async function getFeedPage(
       await findEvergreenCards(db, { worlds, now, after: cursor.after, take: want + 1 })
     ).filter((c) => !seen.has(c.id));
     const servedEvergreen = evergreen.slice(0, want);
+    if (servedEvergreen.length > 0) evergreenStartIndex = cards.length;
     cards = [...cards, ...servedEvergreen];
     const last = servedEvergreen.at(-1);
     next =
@@ -100,10 +102,17 @@ export async function getFeedPage(
         : null;
   }
 
+  const mapped = await mapCardsForViewer(db, userId, cards);
+  if (evergreenStartIndex !== null) {
+    // Mapping may drop invalid cards; recount fresh cards that survived.
+    const freshIds = new Set(cards.slice(0, evergreenStartIndex).map((c) => c.id));
+    evergreenStartIndex = mapped.filter((c) => freshIds.has(c.id)).length;
+  }
   return {
-    cards: await mapCardsForViewer(db, userId, cards),
+    cards: mapped,
     nextCursor: next ? encodeFeedCursor(next) : null,
     caughtUp,
+    evergreenStartIndex,
   };
 }
 
@@ -120,6 +129,7 @@ export async function getGuestPreview(
     }),
     nextCursor: null,
     caughtUp: false,
+    evergreenStartIndex: null,
   };
 }
 

@@ -15,11 +15,12 @@ const url = process.env.TEST_DATABASE_URL;
 const suite = url ? describe : describe.skip;
 
 suite("learning loop (integration)", () => {
-  const db = new PrismaClient({ datasources: { db: { url } } });
+  let db: PrismaClient;
   let actor: AuthenticatedActor;
   const uid = `test-${Date.now()}`;
 
   beforeAll(async () => {
+    db = new PrismaClient({ datasources: { db: { url } } });
     actor = await resolveActorForIdentity(
       { firebaseUid: uid, email: null, phoneNumber: "+233200000000", provider: "phone" },
       db,

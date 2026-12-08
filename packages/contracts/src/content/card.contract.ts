@@ -119,6 +119,8 @@ export const FeedPageSchema = z.object({
   nextCursor: z.string().nullable(),
   /** True once fresh personalised cards ran out and evergreen cards are being served. */
   caughtUp: z.boolean(),
+  /** Index in `cards` where evergreen cards begin on this page, or null if none. */
+  evergreenStartIndex: z.number().int().min(0).nullable(),
 });
 export type FeedPage = z.infer<typeof FeedPageSchema>;
 export const FeedResponseSchema = createApiSuccessSchema(FeedPageSchema);
