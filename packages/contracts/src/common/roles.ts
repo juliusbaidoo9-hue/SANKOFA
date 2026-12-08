@@ -16,8 +16,4 @@ export const UserRoleSchema = z.enum([
 
 export type UserRole = z.infer<typeof UserRoleSchema>;
 
-export const INTERNAL_STAFF_ROLES: readonly UserRole[] = [
-  "EDITOR",
-  "MODERATOR",
-  "ADMIN",
-] as const;
+export const INTERNAL_STAFF_ROLES: readonly UserRole[] = ["EDITOR", "MODERATOR", "ADMIN"] as const;

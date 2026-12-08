@@ -44,7 +44,7 @@ export default function AdminPlaceholderPage() {
               fontWeight: 500,
             }}
           >
-            Phase 1 Foundation
+            Phase 1
           </span>
         </div>
       </header>
@@ -108,6 +108,32 @@ export default function AdminPlaceholderPage() {
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <div>
               <h2 style={{ fontSize: "18px", color: "var(--sankofa-navy)", marginBottom: "4px" }}>
+                Editorial CMS
+              </h2>
+              <p style={{ fontSize: "14px", color: "#4a5872" }}>
+                Write and review cards, check AI drafts and manage the quiz bank.
+              </p>
+            </div>
+            <Link
+              href="/admin"
+              style={{
+                display: "inline-block",
+                padding: "10px 18px",
+                backgroundColor: "var(--sankofa-coral)",
+                color: "var(--sankofa-navy)",
+                textDecoration: "none",
+                borderRadius: "10px",
+                fontSize: "14px",
+                fontWeight: 600,
+              }}
+            >
+              Open the CMS
+            </Link>
+          </div>
+
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <div>
+              <h2 style={{ fontSize: "18px", color: "var(--sankofa-navy)", marginBottom: "4px" }}>
                 Interactive API Docs (Swagger UI)
               </h2>
               <p style={{ fontSize: "14px", color: "#525252" }}>
@@ -120,7 +146,7 @@ export default function AdminPlaceholderPage() {
               style={{
                 display: "inline-block",
                 padding: "10px 18px",
-                backgroundColor: "var(--sankofa-coral)",
+                backgroundColor: "var(--sankofa-navy)",
                 color: "#ffffff",
                 textDecoration: "none",
                 borderRadius: "10px",

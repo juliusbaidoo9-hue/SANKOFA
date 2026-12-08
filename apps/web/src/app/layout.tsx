@@ -1,16 +1,25 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { ADLaM_Display, Inter, Poppins } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({
+// Brand Guide v1.3: Poppins headlines, Inter body, ADLaM Display for the logotype only.
+const inter = Inter({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
+const poppins = Poppins({
   subsets: ["latin"],
-  variable: "--font-sans",
+  weight: ["600", "700"],
+  variable: "--font-display",
+  display: "swap",
+});
+const adlam = ADLaM_Display({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-logo",
   display: "swap",
 });
 
 export const metadata: Metadata = {
   title: "Sankofa — Editorial & Admin Console",
-  description: "An MBA in your pocket. Internal administration and /api/v1 backend host.",
+  description: "Learn it. Build it. Your pocket MBA. Internal CMS and /api/v1 backend host.",
 };
 
 export default function RootLayout({
@@ -19,7 +28,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang="en" className={`${inter.variable} ${poppins.variable} ${adlam.variable}`}>
       <body>{children}</body>
     </html>
   );

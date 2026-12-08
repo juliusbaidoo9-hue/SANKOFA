@@ -16,7 +16,4 @@ export const WorldSchema = z.enum([
 
 export type World = z.infer<typeof WorldSchema>;
 
-export const MVP_WORLDS: readonly World[] = [
-  "BUSINESS",
-  "INVESTMENT_BANKING",
-] as const;
+export const MVP_WORLDS: readonly World[] = ["BUSINESS", "INVESTMENT_BANKING"] as const;

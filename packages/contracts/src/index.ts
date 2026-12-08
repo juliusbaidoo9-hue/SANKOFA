@@ -14,3 +14,4 @@ export {
 export * from "./users/user.contract";
 export * from "./content/card.contract";
 export * from "./gamification/gamification.contract";
+export * from "./admin/admin-content.contract";

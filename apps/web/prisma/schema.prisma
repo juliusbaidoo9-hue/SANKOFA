@@ -51,6 +51,8 @@ model User {
   dailyActivities  DailyActivity[]
   cardInteractions CardInteraction[]
   quizAttempts     QuizAttempt[]
+  auditLogs        AuditLog[]
+  checkedClaims    ContentClaim[]
 
   @@map("users")
 }
@@ -153,6 +155,31 @@ enum ContentStatus {
   ARCHIVED
 }
 
+/// HUMAN: written in the CMS. AI: drafted by the content pipeline (lands in the AI drafts inbox).
+enum ContentOrigin {
+  HUMAN
+  AI
+}
+
+enum ContentLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+/// STATISTIC needs 2 independent sources; LIVING_PERSON needs a person to verify it.
+enum ClaimKind {
+  STATISTIC
+  LIVING_PERSON
+  OTHER
+}
+
+enum ClaimStatus {
+  UNCHECKED
+  VERIFIED
+  DISPUTED
+}
+
 enum XpReason {
   SKILL_BITE_COMPLETED
   QUIZ_CORRECT
@@ -179,15 +206,26 @@ model ContentCard {
   isEvergreen      Boolean       @default(false) @map("is_evergreen")
   /// Used for onboarding step 9 ("First win").
   isFirstWin       Boolean       @default(false) @map("is_first_win")
+  /// For Scheduled cards this is the go-live time; the feed shows them once it passes.
   publishedAt      DateTime?     @map("published_at")
+  origin           ContentOrigin @default(HUMAN)
+  level            ContentLevel?
+  frameworkTags    String[]      @default([]) @map("framework_tags")
+  /// Model and prompt version that produced an AI draft (content-pipeline rule).
+  aiModel          String?       @map("ai_model")
+  aiPromptVersion  String?       @map("ai_prompt_version")
+  /// Latest editor note when changes are requested or a draft is rejected.
+  reviewNote       String?       @map("review_note")
   createdAt        DateTime      @default(now()) @map("created_at")
   updatedAt        DateTime      @updatedAt @map("updated_at")
 
   questions    QuizQuestion[]
   interactions CardInteraction[]
+  claims       ContentClaim[]
 
   @@index([status, publishedAt(sort: Desc), id])
   @@index([status, isEvergreen])
+  @@index([origin, status, updatedAt(sort: Desc)])
   @@map("content_cards")
 }
 
@@ -207,6 +245,49 @@ model QuizQuestion {
 
   @@index([cardId, position])
   @@map("quiz_questions")
+}
+
+/// A factual claim in a card that must be fact-checked before approval.
+model ContentClaim {
+  id          String      @id @default(uuid()) @db.Uuid
+  cardId      String      @map("card_id") @db.Uuid
+  position    Int         @default(0)
+  text        String
+  kind        ClaimKind
+  sources     String[]
+  status      ClaimStatus @default(UNCHECKED)
+  note        String?
+  checkedById String?     @map("checked_by_id") @db.Uuid
+  checkedAt   DateTime?   @map("checked_at")
+  createdAt   DateTime    @default(now()) @map("created_at")
+  updatedAt   DateTime    @updatedAt @map("updated_at")
+
+  card      ContentCard @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  checkedBy User?       @relation(fields: [checkedById], references: [id], onDelete: SetNull)
+
+  @@index([cardId, position])
+  @@map("content_claims")
+}
+
+/// Append-only record of admin and editorial changes. Kept when the actor is deleted.
+model AuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  actorId    String?  @map("actor_id") @db.Uuid
+  /// e.g. "card.create", "card.update", "card.transition.APPROVE", "claim.verdict"
+  action     String
+  entityType String   @map("entity_type")
+  entityId   String   @map("entity_id")
+  fromStatus String?  @map("from_status")
+  toStatus   String?  @map("to_status")
+  note       String?
+  metadata   Json?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([entityType, entityId, createdAt])
+  @@index([actorId])
+  @@map("audit_logs")
 }
 
 model QuizAttempt {

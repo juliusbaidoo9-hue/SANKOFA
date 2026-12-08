@@ -15,9 +15,7 @@ const defaultDeps: HealthCheckDeps = {
  * Application service for system health checks.
  * Framework-agnostic: contains no Next.js imports so it can be extracted cleanly.
  */
-export async function getSystemHealth(
-  deps: HealthCheckDeps = defaultDeps,
-): Promise<HealthStatus> {
+export async function getSystemHealth(deps: HealthCheckDeps = defaultDeps): Promise<HealthStatus> {
   const database = await deps.checkDatabase();
   const status: HealthStatus["status"] = database === "unreachable" ? "degraded" : "ok";
 
