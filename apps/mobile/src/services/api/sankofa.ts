@@ -7,8 +7,10 @@ import {
   FeedResponseSchema,
   MeResponseSchema,
   QuizAnswerResponseSchema,
+  ReportCardResponseSchema,
   SavedCardsResponseSchema,
   type CompleteCardRequest,
+  type ReportCardRequest,
   type UpdateCardInteractionRequest,
   type UpdateProfileRequest,
 } from "@sankofa/contracts";
@@ -74,6 +76,15 @@ export const sankofaApi = {
 
   getSaved: async () =>
     (await request("/me/saved", { schema: SavedCardsResponseSchema })).data.cards,
+
+  reportCard: async (cardId: string, input: ReportCardRequest) =>
+    (
+      await request(`/cards/${cardId}/reports`, {
+        method: "POST",
+        body: input,
+        schema: ReportCardResponseSchema,
+      })
+    ).data,
 
   getBadges: async () =>
     (await request("/me/badges", { schema: BadgeListResponseSchema })).data.badges,

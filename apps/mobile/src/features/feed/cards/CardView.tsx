@@ -19,6 +19,7 @@ import { useSession } from "../../../app/session";
 import { cardCache } from "../../../services/offline/storage";
 import { CardPhoto } from "./CardPhoto";
 import { QuizBlock } from "./QuizBlock";
+import { ReportSheet } from "./ReportSheet";
 
 const TYPE_LABEL: Record<FeedCard["type"], string> = {
   DAILY_PULSE: "DAILY PULSE",
@@ -52,6 +53,7 @@ export function CardView(props: CardViewProps) {
   const { state: session } = useSession();
   const userId = session.status === "signedIn" ? session.me.id : null;
   const [error, setError] = useState<string | null>(null);
+  const [reporting, setReporting] = useState(false);
   const dark = card.type === "STORY_TRAILER" || card.type === "DAILY_PULSE";
 
   async function complete(choiceIndex?: number) {
@@ -139,6 +141,18 @@ export function CardView(props: CardViewProps) {
         {card.disclaimer && (
           <Text style={[styles.meta, dark && styles.metaDark]}>{card.disclaimer}</Text>
         )}
+        {props.guest ? null : (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setReporting(true)}
+            hitSlop={8}
+            style={({ pressed }) => [styles.report, pressed && { opacity: 0.7 }]}
+          >
+            <Text style={[styles.meta, styles.reportText, dark && styles.metaDark]}>
+              Report a mistake
+            </Text>
+          </Pressable>
+        )}
       </ScrollView>
 
       <View style={styles.actions}>
@@ -157,6 +171,12 @@ export function CardView(props: CardViewProps) {
         <Action label="Share" active={false} dark={dark} onPress={share} />
         {completed && <Text style={[styles.done, dark && { color: t.colors.mint }]}>Done</Text>}
       </View>
+      <ReportSheet
+        cardId={card.id}
+        cardTitle={card.title}
+        visible={reporting}
+        onClose={() => setReporting(false)}
+      />
     </View>
   );
 }
@@ -403,6 +423,8 @@ const makeStyles = (c: Palette) =>
   StyleSheet.create({
     card: { width: "100%", paddingHorizontal: t.spacing.lg },
     light: { backgroundColor: c.bg },
+    report: { alignSelf: "flex-start", minHeight: 44, justifyContent: "center" },
+    reportText: { textDecorationLine: "underline" },
     dark: { backgroundColor: t.colors.navy },
     scroll: {
       paddingTop: t.spacing.xl,
