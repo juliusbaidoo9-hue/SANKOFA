@@ -27,6 +27,13 @@ export function toUserProfile(row: UserProfileRow | null): UserProfile {
     reminderTime: row?.reminderTime ?? null,
     timeZone: row?.timeZone ?? DEFAULT_TIME_ZONE,
     onboardingCompleted: Boolean(row?.onboardingCompletedAt),
+    settings: {
+      dailyReminderEnabled: row?.dailyReminderEnabled ?? true,
+      streakReminderEnabled: row?.streakReminderEnabled ?? true,
+      dataSaver: row?.dataSaver ?? false,
+      darkMode: row?.darkMode ?? false,
+      analyticsConsent: row?.analyticsConsent ?? false,
+    },
   };
 }
 
@@ -84,6 +91,10 @@ export async function updateMyProfile(
     ...(worlds ? { worlds: [...new Set(worlds)] } : {}),
     ...(completeOnboarding && !user.profile?.onboardingCompletedAt
       ? { onboardingCompletedAt: new Date() }
+      : {}),
+    // Record when consent was given (or clear it when withdrawn).
+    ...(fields.analyticsConsent !== undefined
+      ? { analyticsConsentAt: fields.analyticsConsent ? new Date() : null }
       : {}),
   });
 

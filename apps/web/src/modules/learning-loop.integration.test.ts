@@ -9,7 +9,12 @@ import { resolveActorForIdentity, type AuthenticatedActor } from "@/modules/auth
 import { getFeedPage, getFirstWinCard, getGuestPreview } from "@/modules/feed";
 import { completeCard, listSavedCards, updateCardInteraction } from "@/modules/progress";
 import { submitQuizAnswer } from "@/modules/quizzes";
-import { getMe, updateMyProfile } from "@/modules/users";
+import {
+  getMe,
+  purgeDeletedAccounts,
+  requestAccountDeletion,
+  updateMyProfile,
+} from "@/modules/users";
 
 const url = process.env.TEST_DATABASE_URL;
 const suite = url ? describe : describe.skip;
@@ -28,7 +33,7 @@ suite("learning loop (integration)", () => {
   });
 
   afterAll(async () => {
-    await db.user.delete({ where: { id: actor.userId } });
+    await db.user.deleteMany({ where: { id: actor.userId } });
     await db.$disconnect();
   });
 
@@ -153,5 +158,45 @@ suite("learning loop (integration)", () => {
 
   it("rejects a junk cursor", async () => {
     await expect(getFeedPage(actor, "garbage", db)).rejects.toThrow("Invalid feed cursor");
+  });
+
+  it("saves settings and timestamps analytics consent", async () => {
+    const me = await updateMyProfile(actor, { dataSaver: true, analyticsConsent: true }, db);
+    expect(me.profile.settings).toMatchObject({ dataSaver: true, analyticsConsent: true });
+    const row = await db.userProfile.findUnique({ where: { userId: actor.userId } });
+    expect(row?.analyticsConsentAt).toBeInstanceOf(Date);
+    await updateMyProfile(actor, { analyticsConsent: false }, db);
+    const after = await db.userProfile.findUnique({ where: { userId: actor.userId } });
+    expect(after?.analyticsConsentAt).toBeNull();
+  });
+
+  it("deactivates on request, then purges after the grace period", async () => {
+    const revoked: string[] = [];
+    const deleted: string[] = [];
+    const revoker = {
+      revokeSessions: async (uid: string) => void revoked.push(uid),
+      deleteIdentity: async (uid: string) => void deleted.push(uid),
+    };
+    const now = new Date("2026-12-08T10:00:00Z");
+    const result = await requestAccountDeletion(actor, revoker, db, now);
+    expect(result.deleteBy).toBe("2027-01-07T10:00:00.000Z");
+    expect(revoked).toEqual([uid]);
+
+    await expect(
+      resolveActorForIdentity(
+        { firebaseUid: uid, email: null, phoneNumber: null, provider: "phone" },
+        db,
+      ),
+    ).rejects.toThrow("not active");
+
+    expect(await purgeDeletedAccounts(revoker, db, new Date("2026-12-10T10:00:00Z"))).toEqual({
+      purged: 0,
+      failed: 0,
+    });
+    const later = await purgeDeletedAccounts(revoker, db, new Date("2026-12-16T10:00:00Z"));
+    expect(later.purged).toBeGreaterThanOrEqual(1);
+    expect(deleted).toContain(uid);
+    expect(await db.user.findUnique({ where: { id: actor.userId } })).toBeNull();
+    expect(await db.xpEvent.count({ where: { userId: actor.userId } })).toBe(0);
   });
 });

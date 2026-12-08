@@ -2,6 +2,7 @@ import React from "react";
 import {
   ActivityIndicator,
   Pressable,
+  Switch,
   StyleSheet,
   Text,
   TextInput,
@@ -113,6 +114,31 @@ export function ProgressBar(props: { value: number; color?: string; track?: stri
   );
 }
 
+export function ToggleRow(props: {
+  label: string;
+  note?: string;
+  value: boolean;
+  onChange: (value: boolean) => void;
+  disabled?: boolean;
+}) {
+  return (
+    <View style={styles.toggleRow}>
+      <View style={{ flex: 1 }}>
+        <Text style={styles.toggleLabel}>{props.label}</Text>
+        {props.note ? <Text style={styles.toggleNote}>{props.note}</Text> : null}
+      </View>
+      <Switch
+        accessibilityLabel={props.label}
+        value={props.value}
+        onValueChange={props.onChange}
+        disabled={props.disabled}
+        trackColor={{ true: t.colors.successGreen, false: "#C9C9C4" }}
+        thumbColor={t.colors.white}
+      />
+    </View>
+  );
+}
+
 export function ErrorText(props: { message: string | null }) {
   if (!props.message) return null;
   return (
@@ -174,5 +200,16 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   fill: { height: 8, borderRadius: 4 },
+  toggleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: t.spacing.sm,
+    minHeight: 56,
+    paddingVertical: t.spacing.xs,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: "#C9C9C4",
+  },
+  toggleLabel: { fontSize: 16, fontWeight: "600", color: t.colors.charcoal },
+  toggleNote: { fontSize: 13, color: t.colors.mutedText, marginTop: 2, lineHeight: 18 },
   error: { color: t.colors.wrongFill, fontSize: 14, marginTop: t.spacing.xs },
 });

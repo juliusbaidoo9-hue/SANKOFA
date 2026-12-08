@@ -7,13 +7,15 @@ import { useMe, useSession } from "../../app/session";
 import { sankofaApi } from "../../services/api/sankofa";
 import { sankofaTheme as t } from "../../theme/tokens";
 import { LEVEL_NAMES, streakLabel } from "../format";
+import { SettingsScreen } from "../settings/SettingsScreen";
 
-/** Me: level, XP, streak, today's goal and saved cards. Settings arrive in a follow-up. */
+/** Me: level, XP, streak, today's goal, saved cards, and the way into Settings. */
 export function MeScreen() {
   const me = useMe();
   const { refresh, signOut } = useSession();
   const [saved, setSaved] = useState<FeedCard[] | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
   const g = me.gamification;
 
   const loadSaved = useCallback(async () => {
@@ -33,6 +35,8 @@ export function MeScreen() {
     await Promise.all([refresh(), loadSaved()]);
     setRefreshing(false);
   }
+
+  if (showSettings) return <SettingsScreen onClose={() => setShowSettings(false)} />;
 
   const goalPct = g.today.goalSeconds ? g.today.secondsLearned / g.today.goalSeconds : 0;
 
@@ -103,16 +107,17 @@ export function MeScreen() {
         ))}
 
         <PrimaryButton
+          label="Settings"
+          variant="navy"
+          onPress={() => setShowSettings(true)}
+          style={styles.signOut}
+        />
+        <PrimaryButton
           label="Sign out"
           variant="ghost"
           onPress={() => void signOut()}
-          style={styles.signOut}
+          style={{ marginTop: t.spacing.sm }}
         />
-        <View style={styles.footer}>
-          <Text style={styles.small}>
-            Preferences, reminders and account deletion are coming next.
-          </Text>
-        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -169,5 +174,4 @@ const styles = StyleSheet.create({
   },
   savedTitle: { fontSize: 16, fontWeight: "600", color: t.colors.charcoal },
   signOut: { marginTop: t.spacing.xl },
-  footer: { marginTop: t.spacing.md, alignItems: "center" },
 });

@@ -22,6 +22,7 @@ vi.mock("@/modules/feed", () => ({ getFeedPage: (...a: unknown[]) => getFeedPage
 const { POST: answer } = await import("./quiz-questions/[questionId]/answers/route");
 const { PATCH: patchProfile } = await import("./me/profile/route");
 const { GET: feed } = await import("./feed/route");
+const { POST: purge } = await import("./internal/purge-deleted-accounts/route");
 
 const QID = "7f1c0f43-3f39-4a4b-9a43-2a0b1f8b5a10";
 const learner = { userId: "u1", firebaseUid: "f1", role: "LEARNER", isNewUser: false };
@@ -90,5 +91,25 @@ describe("/api/v1 route adapters", () => {
     const res = await feed(req("/api/v1/feed"), undefined);
     expect(res.status).toBe(500);
     expect(JSON.stringify(await res.json())).not.toContain("ECONNREFUSED");
+  });
+
+  it("refuses the purge job without the right secret", async () => {
+    process.env.CRON_SECRET = "s3cret-value";
+    const none = await purge(
+      req("/api/v1/internal/purge-deleted-accounts", { method: "POST", auth: false }),
+      undefined,
+    );
+    expect(none.status).toBe(401);
+    const wrong = await purge(
+      req("/api/v1/internal/purge-deleted-accounts", { method: "POST" }),
+      undefined,
+    );
+    expect(wrong.status).toBe(401);
+    delete process.env.CRON_SECRET;
+    const unset = await purge(
+      req("/api/v1/internal/purge-deleted-accounts", { method: "POST" }),
+      undefined,
+    );
+    expect(unset.status).toBe(500);
   });
 });

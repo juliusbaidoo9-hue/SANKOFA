@@ -1,4 +1,5 @@
 import {
+  AccountDeletionResponseSchema,
   CardInteractionResponseSchema,
   CardResponseSchema,
   CompleteCardResponseSchema,
@@ -58,6 +59,15 @@ export const sankofaApi = {
         method: "POST",
         body: { selectedIndex },
         schema: QuizAnswerResponseSchema,
+      })
+    ).data,
+
+  requestAccountDeletion: async () =>
+    (
+      await request("/me/account-deletion", {
+        method: "POST",
+        body: { confirm: "DELETE" },
+        schema: AccountDeletionResponseSchema,
       })
     ).data,
 
