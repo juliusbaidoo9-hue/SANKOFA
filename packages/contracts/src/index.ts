@@ -17,4 +17,5 @@ export * from "./gamification/gamification.contract";
 export * from "./admin/admin-content.contract";
 export * from "./admin/admin-media-users.contract";
 export * from "./admin/admin-schedule.contract";
+export * from "./admin/pipeline.contract";
 export * from "./content/report.contract";

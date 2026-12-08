@@ -8,6 +8,9 @@ import {
   AdminUserListResponseSchema,
   AdminUserResponseSchema,
   ChangeRoleRequestSchema,
+  AiDraftInputSchema,
+  PipelineRunRequestSchema,
+  PipelineRunResponseSchema,
   AdminScheduleResponseSchema,
   AdminReportListResponseSchema,
   AdminReportResponseSchema,
@@ -103,6 +106,7 @@ export function buildOpenApiSpec(serverUrl = "/api/v1") {
       { name: "Quizzes", description: "Quiz bank and learner attempts" },
       { name: "Gamification", description: "XP, levels, streaks, and badges" },
       { name: "Admin", description: "Role-protected CMS and moderation endpoints" },
+      { name: "Internal", description: "Secret-protected endpoints for the AI content pipeline" },
     ],
     components: {
       securitySchemes: {
@@ -196,6 +200,9 @@ export function buildOpenApiSpec(serverUrl = "/api/v1") {
         ResolveReportRequest: fromZod(ResolveReportRequestSchema),
         ContentQualityResponse: fromZod(ContentQualityResponseSchema),
         AdminScheduleResponse: fromZod(AdminScheduleResponseSchema),
+        AiDraftInput: fromZod(AiDraftInputSchema),
+        PipelineRunRequest: fromZod(PipelineRunRequestSchema),
+        PipelineRunResponse: fromZod(PipelineRunResponseSchema),
       },
     },
     paths: {
@@ -403,6 +410,32 @@ export function buildOpenApiSpec(serverUrl = "/api/v1") {
           responses: {
             "200": { description: "Graded", content: json(ref("QuizAnswerResponse")) },
             ...errorResponses(["400", "401", "403", "404", "409"]),
+          },
+        },
+      },
+      "/internal/ai-drafts": {
+        post: {
+          tags: ["Internal"],
+          summary: "Send one AI draft to the CMS inbox",
+          description:
+            "For the content pipeline. `Authorization: Bearer <CONTENT_PIPELINE_SECRET>`. Always lands as a Draft with origin AI; needs fact-check and editor approval.",
+          requestBody: { required: true, content: json(ref("AiDraftInput")) },
+          responses: {
+            "201": { description: "Draft created" },
+            ...errorResponses(["400", "401"]),
+          },
+        },
+      },
+      "/internal/pipeline/run": {
+        post: {
+          tags: ["Internal"],
+          summary: "Run the AI content pipeline",
+          description:
+            "For a daily scheduler. `Authorization: Bearer <CONTENT_PIPELINE_SECRET>`. Gathers from approved sources, filters and ranks, drafts Daily Pulse cards and puts them in the AI drafts inbox as Drafts. `dryRun` saves nothing. Returns what was drafted and why each item was skipped. 500 when the pipeline parts are not configured.",
+          requestBody: { required: false, content: json(ref("PipelineRunRequest")) },
+          responses: {
+            "200": { description: "Run report", content: json(ref("PipelineRunResponse")) },
+            ...errorResponses(["400", "401"]),
           },
         },
       },

@@ -61,7 +61,9 @@ Copy `.env.example` from the repository root and configure the required values f
 | `SUPABASE_SERVICE_ROLE_KEY` | With `supabase` storage | Service role key used only by the server to upload and delete photos                                                                 |
 | `MEDIA_BUCKET`              | No                      | Public-read Supabase Storage bucket for card photos (default `media`)                                                                |
 | `MEDIA_LOCAL_DIR`           | No                      | Folder for `local` storage (default `apps/web/.media`, git-ignored)                                                                  |
-| `CONTENT_PIPELINE_SECRET`   | For AI drafts           | Shared secret the AI content pipeline sends to `POST /api/v1/internal/ai-drafts`                                                     |
+| `CONTENT_PIPELINE_SECRET`   | For AI drafts           | Shared secret the AI content pipeline sends to `POST /api/v1/internal/ai-drafts` and `POST /api/v1/internal/pipeline/run`            |
+| `CONTENT_PIPELINE_SOURCES`  | For pipeline runs       | Comma-separated source ids. Only `stub` exists today (refused in production)                                                         |
+| `CONTENT_PIPELINE_DRAFTER`  | For pipeline runs       | Drafter id. Only `stub` exists today (refused in production)                                                                         |
 | `DEV_AUTH_ENABLED`          | Local only              | `true` lets `Bearer dev:<email>` sign in without Firebase. Refused when `NODE_ENV=production`; never set it on staging or production |
 
 ### Public Web (`apps/web` — safe for browser)
@@ -102,3 +104,7 @@ Copy `.env.example` from the repository root and configure the required values f
    After that, admins can give roles to others on the CMS **Team** page.
 4. Reload. To try the AI drafts inbox, set `CONTENT_PIPELINE_SECRET` and post a draft to
    `/api/v1/internal/ai-drafts` (request shape: `AiDraftInputSchema` in `@sankofa/contracts`).
+   Or run the whole pipeline with test parts: set `CONTENT_PIPELINE_SOURCES=stub` and
+   `CONTENT_PIPELINE_DRAFTER=stub`, then
+   `curl -X POST localhost:3000/api/v1/internal/pipeline/run -H "Authorization: Bearer $CONTENT_PIPELINE_SECRET" -d '{"maxDrafts":3}'`.
+   "[Test]" drafts appear in the AI drafts inbox. Add `"dryRun":true` to see the report without saving.
