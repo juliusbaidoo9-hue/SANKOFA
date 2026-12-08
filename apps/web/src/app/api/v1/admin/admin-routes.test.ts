@@ -17,6 +17,7 @@ const { GET: mediaFile } = await import("../media/files/[...key]/route");
 const { GET: listReports } = await import("./reports/route");
 const { PUT: resolveReport } = await import("./reports/[reportId]/route");
 const { GET: quality } = await import("./quality/route");
+const { GET: schedule } = await import("./schedule/route");
 const { POST: reportCard } = await import("../cards/[cardId]/reports/route");
 
 const ID = "7f1c0f43-3f39-4a4b-9a43-2a0b1f8b5a10";
@@ -203,5 +204,17 @@ describe("mistake reports", () => {
       { params: Promise.resolve({ reportId: ID }) },
     );
     expect(reopen.status).toBe(400);
+  });
+});
+
+describe("/api/v1/admin/schedule", () => {
+  it("is for CMS staff and checks the date range", async () => {
+    authenticateRequest.mockResolvedValue(as("LEARNER"));
+    expect((await schedule(req("/api/v1/admin/schedule"), undefined)).status).toBe(403);
+    authenticateRequest.mockResolvedValue(as("EDITOR"));
+    expect((await schedule(req("/api/v1/admin/schedule?from=8-12-2026"), undefined)).status).toBe(
+      400,
+    );
+    expect((await schedule(req("/api/v1/admin/schedule?days=90"), undefined)).status).toBe(400);
   });
 });

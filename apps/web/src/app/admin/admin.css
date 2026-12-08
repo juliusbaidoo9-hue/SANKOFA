@@ -774,3 +774,100 @@ select.role-select {
   background: #fbe3e0;
   color: var(--coral-text);
 }
+
+/* Schedule calendar */
+.sched-bar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.sched-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 1100px) {
+  .sched-week {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.sched-day {
+  background: var(--white);
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  padding: 10px;
+  min-height: 160px;
+}
+.sched-day h2 {
+  font-size: 14px;
+  margin: 0 0 8px;
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+.sched-day h2 span {
+  color: var(--muted);
+  font-weight: 500;
+}
+.sched-day h2 em {
+  margin-left: auto;
+  font-style: normal;
+  font-size: 12px;
+  background: var(--navy);
+  color: var(--mint);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+.sched-today {
+  border: 2px solid var(--navy);
+}
+.sched-past {
+  background: #faf8f3;
+}
+.sched-day ul,
+.sched-unscheduled {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.sched-item {
+  border-left: 3px solid var(--rule);
+  padding: 4px 0 4px 8px;
+  display: grid;
+  gap: 2px;
+}
+.sched-DAILY_PULSE {
+  border-left-color: var(--coral);
+}
+.sched-SKILL_BITE,
+.sched-FRAMEWORK {
+  border-left-color: var(--mint);
+}
+.sched-time {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.sched-title {
+  font-weight: 600;
+  color: var(--navy);
+  line-height: 1.3;
+  font-size: 14px;
+}
+.sched-meta {
+  font-size: 12px;
+  color: var(--muted);
+}
+.sched-empty {
+  font-size: 13px;
+}
+.sched-gap {
+  margin: 8px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--coral-text);
+}
