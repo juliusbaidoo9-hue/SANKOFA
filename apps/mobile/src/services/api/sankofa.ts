@@ -1,5 +1,6 @@
 import {
   AccountDeletionResponseSchema,
+  BadgeListResponseSchema,
   CardInteractionResponseSchema,
   CardResponseSchema,
   CompleteCardResponseSchema,
@@ -73,4 +74,7 @@ export const sankofaApi = {
 
   getSaved: async () =>
     (await request("/me/saved", { schema: SavedCardsResponseSchema })).data.cards,
+
+  getBadges: async () =>
+    (await request("/me/badges", { schema: BadgeListResponseSchema })).data.badges,
 };

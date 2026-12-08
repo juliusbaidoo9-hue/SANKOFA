@@ -69,3 +69,16 @@ export function updateGamificationProfile(
     },
   });
 }
+
+/** XP ledger rows per reason for one learner (feeds the badge rules). */
+export async function countXpEventsByReason(
+  db: DbClient,
+  userId: string,
+): Promise<Partial<Record<XpReason, number>>> {
+  const rows = await db.xpEvent.groupBy({
+    by: ["reason"],
+    where: { userId },
+    _count: { _all: true },
+  });
+  return Object.fromEntries(rows.map((r) => [r.reason, r._count._all]));
+}

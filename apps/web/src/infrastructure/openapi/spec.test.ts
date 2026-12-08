@@ -11,6 +11,7 @@ describe("OpenAPI spec", () => {
       "/me/profile",
       "/me/account-deletion",
       "/me/gamification",
+      "/me/badges",
       "/me/saved",
       "/feed",
       "/feed/preview",

@@ -9,6 +9,7 @@ import { resolveActorForIdentity, type AuthenticatedActor } from "@/modules/auth
 import { getFeedPage, getFirstWinCard, getGuestPreview } from "@/modules/feed";
 import { completeCard, listSavedCards, updateCardInteraction } from "@/modules/progress";
 import { submitQuizAnswer } from "@/modules/quizzes";
+import { listMyBadges } from "@/modules/gamification";
 import {
   getMe,
   purgeDeletedAccounts,
@@ -145,6 +146,16 @@ suite("learning loop (integration)", () => {
     expect(
       after.cards.filter((c) => !after.caughtUp || !c.viewer?.completed).map((c) => c.id),
     ).not.toContain(bites[0]!.id);
+  });
+
+  it("derives badges from the ledger", async () => {
+    const { badges } = await listMyBadges(actor, db);
+    const byId = Object.fromEntries(badges.map((b) => [b.id, b]));
+    expect(byId.FIRST_WIN?.earned).toBe(true);
+    expect(byId.DECISION_MAKER).toMatchObject({ earned: false, current: 1, target: 5 });
+    expect(byId.GOAL_GETTER).toMatchObject({ current: 1 });
+    expect(byId.STREAK_30?.earned).toBe(false);
+    await expect(listMyBadges(null, db)).rejects.toThrow("Authentication");
   });
 
   it("saves and lists cards", async () => {
