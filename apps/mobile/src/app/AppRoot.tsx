@@ -10,6 +10,7 @@ import { SplashScreen } from "../features/onboarding/SplashScreen";
 import { WelcomeCarousel } from "../features/onboarding/WelcomeCarousel";
 import { PrimaryButton } from "../components/ui";
 import { sankofaTheme as t } from "../theme/tokens";
+import { usePalette, useThemedStyles, type Palette } from "../theme/theme";
 import { useSession } from "./session";
 import { TabBar, type Tab } from "./TabBar";
 
@@ -20,6 +21,7 @@ type SignedOutScreen = "welcome" | "guest" | "auth";
  * Splash → Welcome → (Guest preview | Sign up) → Onboarding → Home / Me.
  */
 export function AppRoot() {
+  const styles = useThemedStyles(makeStyles);
   const { state, refresh, signOut } = useSession();
   const [splashDone, setSplashDone] = useState(false);
   const [signedOutScreen, setSignedOutScreen] = useState<SignedOutScreen>("welcome");
@@ -78,34 +80,37 @@ export function AppRoot() {
 }
 
 function Loading() {
+  const styles = useThemedStyles(makeStyles);
+  const c = usePalette();
   return (
-    <View style={[styles.center, { backgroundColor: t.colors.navy }]}>
+    <View style={[styles.center, { backgroundColor: c.chrome }]}>
       <ActivityIndicator color={t.colors.offWhite} size="large" accessibilityLabel="Loading" />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  main: { flex: 1, backgroundColor: t.colors.navy },
-  center: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    padding: t.spacing.lg,
-    backgroundColor: t.colors.offWhite,
-  },
-  errorTitle: {
-    fontFamily: t.fonts.title,
-    fontSize: t.typography.h2,
-    color: t.colors.navy,
-    textAlign: "center",
-  },
-  errorBody: {
-    fontFamily: t.fonts.body,
-    fontSize: 16,
-    color: t.colors.charcoal,
-    textAlign: "center",
-    marginTop: t.spacing.sm,
-  },
-  gap: { marginTop: t.spacing.md, alignSelf: "stretch" },
-});
+const makeStyles = (c: Palette) =>
+  StyleSheet.create({
+    main: { flex: 1, backgroundColor: c.chrome },
+    center: {
+      flex: 1,
+      alignItems: "center",
+      justifyContent: "center",
+      padding: t.spacing.lg,
+      backgroundColor: c.bg,
+    },
+    errorTitle: {
+      fontFamily: t.fonts.title,
+      fontSize: t.typography.h2,
+      color: c.text,
+      textAlign: "center",
+    },
+    errorBody: {
+      fontFamily: t.fonts.body,
+      fontSize: 16,
+      color: c.text,
+      textAlign: "center",
+      marginTop: t.spacing.sm,
+    },
+    gap: { marginTop: t.spacing.md, alignSelf: "stretch" },
+  });

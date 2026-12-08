@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import type { PublicQuizQuestion, Reward } from "@sankofa/contracts";
 import { Choice, ErrorText } from "../../../components/ui";
 import { sankofaTheme as t } from "../../../theme/tokens";
+import { useThemedStyles, type Palette } from "../../../theme/theme";
 import { sankofaApi } from "../../../services/api/sankofa";
 
 type QuestionState =
@@ -21,6 +22,7 @@ export function QuizBlock(props: {
   onAllCorrect?: () => void;
   dark?: boolean;
 }) {
+  const styles = useThemedStyles(makeStyles);
   const [states, setStates] = useState<Record<string, QuestionState>>(() =>
     Object.fromEntries(
       props.questions.map((q) => [
@@ -111,21 +113,22 @@ export function QuizBlock(props: {
   );
 }
 
-const styles = StyleSheet.create({
-  question: { marginTop: t.spacing.sm },
-  prompt: {
-    fontFamily: t.fonts.title,
-    fontSize: 18,
-    color: t.colors.navy,
-    marginBottom: t.spacing.sm,
-    lineHeight: 25,
-  },
-  feedback: { fontFamily: t.fonts.body, fontSize: 15, color: t.colors.mutedText, marginTop: 4 },
-  explanation: {
-    fontFamily: t.fonts.body,
-    fontSize: 15,
-    color: t.colors.charcoal,
-    lineHeight: 22,
-    marginTop: t.spacing.xs,
-  },
-});
+const makeStyles = (c: Palette) =>
+  StyleSheet.create({
+    question: { marginTop: t.spacing.sm },
+    prompt: {
+      fontFamily: t.fonts.title,
+      fontSize: 18,
+      color: c.text,
+      marginBottom: t.spacing.sm,
+      lineHeight: 25,
+    },
+    feedback: { fontFamily: t.fonts.body, fontSize: 15, color: c.textMuted, marginTop: 4 },
+    explanation: {
+      fontFamily: t.fonts.body,
+      fontSize: 15,
+      color: c.text,
+      lineHeight: 22,
+      marginTop: t.spacing.xs,
+    },
+  });

@@ -6,6 +6,7 @@ import { PrimaryButton, ProgressBar } from "../../components/ui";
 import { useMe, useSession } from "../../app/session";
 import { sankofaApi } from "../../services/api/sankofa";
 import { sankofaTheme as t } from "../../theme/tokens";
+import { useThemedStyles, type Palette } from "../../theme/theme";
 import { LEVEL_NAMES, streakLabel } from "../format";
 import { SettingsScreen } from "../settings/SettingsScreen";
 import { cardCache } from "../../services/offline/storage";
@@ -15,6 +16,7 @@ import { ShareMilestoneSheet } from "../share/ShareMilestoneSheet";
 
 /** Me: level, XP, streak, today's goal, saved cards, and the way into Settings. */
 export function MeScreen() {
+  const styles = useThemedStyles(makeStyles);
   const me = useMe();
   const { refresh, signOut } = useSession();
   const [saved, setSaved] = useState<FeedCard[] | null>(null);
@@ -157,55 +159,56 @@ export function MeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: t.colors.offWhite },
-  content: { padding: t.spacing.lg, paddingBottom: t.spacing.xl },
-  avatar: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: t.colors.navy,
-    alignItems: "center",
-    justifyContent: "center",
-    alignSelf: "center",
-  },
-  avatarText: { fontFamily: t.fonts.headline, color: t.colors.white, fontSize: 30 },
-  name: {
-    fontFamily: t.fonts.headline,
-    fontSize: t.typography.h1,
-    color: t.colors.navy,
-    textAlign: "center",
-    marginTop: t.spacing.sm,
-  },
-  level: {
-    fontFamily: t.fonts.title,
-    fontSize: 16,
-    color: t.colors.coralText,
-    textAlign: "center",
-    marginTop: 4,
-  },
-  panel: {
-    backgroundColor: t.colors.white,
-    borderRadius: t.radius.card,
-    padding: t.spacing.md,
-    marginTop: t.spacing.md,
-    gap: t.spacing.xs,
-  },
-  row: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" },
-  big: { fontFamily: t.fonts.title, fontSize: 18, color: t.colors.navy },
-  small: { fontFamily: t.fonts.body, fontSize: 14, color: t.colors.mutedText },
-  section: {
-    fontFamily: t.fonts.title,
-    fontSize: 18,
-    color: t.colors.navy,
-    marginTop: t.spacing.lg,
-    marginBottom: t.spacing.xs,
-  },
-  savedRow: {
-    paddingVertical: t.spacing.sm,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: "#C9C9C4",
-  },
-  savedTitle: { fontFamily: t.fonts.label, fontSize: 16, color: t.colors.charcoal },
-  signOut: { marginTop: t.spacing.xl },
-});
+const makeStyles = (c: Palette) =>
+  StyleSheet.create({
+    root: { flex: 1, backgroundColor: c.bg },
+    content: { padding: t.spacing.lg, paddingBottom: t.spacing.xl },
+    avatar: {
+      width: 72,
+      height: 72,
+      borderRadius: 36,
+      backgroundColor: c.inverse,
+      alignItems: "center",
+      justifyContent: "center",
+      alignSelf: "center",
+    },
+    avatarText: { fontFamily: t.fonts.headline, color: t.colors.white, fontSize: 30 },
+    name: {
+      fontFamily: t.fonts.headline,
+      fontSize: t.typography.h1,
+      color: c.text,
+      textAlign: "center",
+      marginTop: t.spacing.sm,
+    },
+    level: {
+      fontFamily: t.fonts.title,
+      fontSize: 16,
+      color: c.accentText,
+      textAlign: "center",
+      marginTop: 4,
+    },
+    panel: {
+      backgroundColor: c.surface,
+      borderRadius: t.radius.card,
+      padding: t.spacing.md,
+      marginTop: t.spacing.md,
+      gap: t.spacing.xs,
+    },
+    row: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" },
+    big: { fontFamily: t.fonts.title, fontSize: 18, color: c.text },
+    small: { fontFamily: t.fonts.body, fontSize: 14, color: c.textMuted },
+    section: {
+      fontFamily: t.fonts.title,
+      fontSize: 18,
+      color: c.text,
+      marginTop: t.spacing.lg,
+      marginBottom: t.spacing.xs,
+    },
+    savedRow: {
+      paddingVertical: t.spacing.sm,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: "#C9C9C4",
+    },
+    savedTitle: { fontFamily: t.fonts.label, fontSize: 16, color: c.text },
+    signOut: { marginTop: t.spacing.xl },
+  });

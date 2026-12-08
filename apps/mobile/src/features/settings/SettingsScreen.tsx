@@ -6,6 +6,7 @@ import { Choice, ErrorText, Field, PrimaryButton, ToggleRow } from "../../compon
 import { useMe, useSession } from "../../app/session";
 import { sankofaApi } from "../../services/api/sankofa";
 import { sankofaTheme as t } from "../../theme/tokens";
+import { useThemedStyles, type Palette } from "../../theme/theme";
 import { deviceTimeZone } from "../format";
 import { formatTime, REMINDER_TIMES, WORLDS } from "../onboarding/options";
 
@@ -15,6 +16,7 @@ import { formatTime, REMINDER_TIMES, WORLDS } from "../onboarding/options";
  * Each change saves immediately (optimistic, reverted on failure).
  */
 export function SettingsScreen(props: { onClose: () => void }) {
+  const styles = useThemedStyles(makeStyles);
   const me = useMe();
   const { setMe, signOut } = useSession();
   const p = me.profile;
@@ -168,6 +170,14 @@ export function SettingsScreen(props: { onClose: () => void }) {
           onChange={(v) => void save({ streakReminderEnabled: v })}
         />
 
+        <Text style={styles.section}>Appearance</Text>
+        <ToggleRow
+          label="Dark mode"
+          note="Easier on the eyes at night."
+          value={s.darkMode}
+          onChange={(v) => void save({ darkMode: v })}
+        />
+
         <Text style={styles.section}>Data and privacy</Text>
         <ToggleRow
           label="Data saver"
@@ -219,57 +229,58 @@ function pickSettings(input: UpdateProfileRequest) {
   return out;
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: t.colors.offWhite },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: t.spacing.md,
-    minHeight: 52,
-  },
-  back: { minWidth: 64, minHeight: 44, justifyContent: "center" },
-  backText: { fontFamily: t.fonts.label, color: t.colors.navy, fontSize: 16 },
-  headerTitle: { fontFamily: t.fonts.title, fontSize: 18, color: t.colors.navy },
-  content: { padding: t.spacing.lg, paddingBottom: t.spacing.xl },
-  section: {
-    fontFamily: t.fonts.title,
-    fontSize: 18,
-    color: t.colors.navy,
-    marginTop: t.spacing.lg,
-    marginBottom: t.spacing.xs,
-  },
-  row: { flexDirection: "row", gap: t.spacing.xs },
-  times: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: t.spacing.xs,
-    paddingVertical: t.spacing.sm,
-  },
-  time: {
-    minHeight: 44,
-    paddingHorizontal: t.spacing.sm,
-    borderRadius: 22,
-    borderWidth: 1.5,
-    borderColor: t.colors.navy,
-    justifyContent: "center",
-  },
-  timeOn: { backgroundColor: t.colors.navy },
-  timeText: { fontFamily: t.fonts.label, fontSize: 14, color: t.colors.navy },
-  body: {
-    fontFamily: t.fonts.body,
-    fontSize: 15,
-    color: t.colors.charcoal,
-    lineHeight: 22,
-    marginBottom: t.spacing.sm,
-  },
-  small: { fontFamily: t.fonts.body, fontSize: 13, color: t.colors.mutedText },
-  title: {
-    fontFamily: t.fonts.headline,
-    fontSize: t.typography.h1,
-    color: t.colors.navy,
-    marginBottom: t.spacing.sm,
-  },
-  gap: { marginTop: t.spacing.lg },
-  danger: { borderColor: t.colors.wrongFill },
-});
+const makeStyles = (c: Palette) =>
+  StyleSheet.create({
+    root: { flex: 1, backgroundColor: c.bg },
+    header: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      paddingHorizontal: t.spacing.md,
+      minHeight: 52,
+    },
+    back: { minWidth: 64, minHeight: 44, justifyContent: "center" },
+    backText: { fontFamily: t.fonts.label, color: c.text, fontSize: 16 },
+    headerTitle: { fontFamily: t.fonts.title, fontSize: 18, color: c.text },
+    content: { padding: t.spacing.lg, paddingBottom: t.spacing.xl },
+    section: {
+      fontFamily: t.fonts.title,
+      fontSize: 18,
+      color: c.text,
+      marginTop: t.spacing.lg,
+      marginBottom: t.spacing.xs,
+    },
+    row: { flexDirection: "row", gap: t.spacing.xs },
+    times: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      gap: t.spacing.xs,
+      paddingVertical: t.spacing.sm,
+    },
+    time: {
+      minHeight: 44,
+      paddingHorizontal: t.spacing.sm,
+      borderRadius: 22,
+      borderWidth: 1.5,
+      borderColor: c.text,
+      justifyContent: "center",
+    },
+    timeOn: { backgroundColor: c.inverse },
+    timeText: { fontFamily: t.fonts.label, fontSize: 14, color: c.text },
+    body: {
+      fontFamily: t.fonts.body,
+      fontSize: 15,
+      color: c.text,
+      lineHeight: 22,
+      marginBottom: t.spacing.sm,
+    },
+    small: { fontFamily: t.fonts.body, fontSize: 13, color: c.textMuted },
+    title: {
+      fontFamily: t.fonts.headline,
+      fontSize: t.typography.h1,
+      color: c.text,
+      marginBottom: t.spacing.sm,
+    },
+    gap: { marginTop: t.spacing.lg },
+    danger: { borderColor: t.colors.wrongFill },
+  });

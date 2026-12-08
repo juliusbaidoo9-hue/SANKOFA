@@ -17,6 +17,7 @@ import {
   signUpWithEmail,
 } from "../../services/auth/firebase";
 import { sankofaTheme as t } from "../../theme/tokens";
+import { useThemedStyles, type Palette } from "../../theme/theme";
 
 /**
  * Step 3: sign up / sign in with Firebase Auth (email for now).
@@ -25,6 +26,7 @@ import { sankofaTheme as t } from "../../theme/tokens";
  * On success, SessionProvider picks up the Firebase user and calls POST /auth/session.
  */
 export function AuthScreen(props: { onBack: () => void }) {
+  const styles = useThemedStyles(makeStyles);
   const [mode, setMode] = useState<"signUp" | "signIn">("signUp");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -134,41 +136,47 @@ export function AuthScreen(props: { onBack: () => void }) {
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: t.colors.offWhite },
-  content: { padding: t.spacing.lg },
-  back: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
-  backText: { fontFamily: t.fonts.label, color: t.colors.navy, fontSize: 16 },
-  title: {
-    fontFamily: t.fonts.headline,
-    fontSize: t.typography.h1,
-    color: t.colors.navy,
-    marginTop: t.spacing.md,
-  },
-  sub: {
-    fontFamily: t.fonts.body,
-    fontSize: 16,
-    color: t.colors.mutedText,
-    marginTop: t.spacing.xs,
-    marginBottom: t.spacing.lg,
-    lineHeight: 23,
-  },
-  warn: {
-    fontFamily: t.fonts.body,
-    backgroundColor: t.colors.white,
-    color: t.colors.charcoal,
-    padding: t.spacing.sm,
-    borderRadius: t.radius.button,
-    marginBottom: t.spacing.md,
-    fontSize: 14,
-  },
-  notice: {
-    fontFamily: t.fonts.body,
-    color: t.colors.successGreen,
-    fontSize: 14,
-    marginTop: t.spacing.xs,
-  },
-  submit: { marginTop: t.spacing.md },
-  link: { minHeight: 44, alignItems: "center", justifyContent: "center", marginTop: t.spacing.xs },
-  linkText: { fontFamily: t.fonts.label, color: t.colors.navy, fontSize: 15 },
-});
+const makeStyles = (c: Palette) =>
+  StyleSheet.create({
+    root: { flex: 1, backgroundColor: c.bg },
+    content: { padding: t.spacing.lg },
+    back: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
+    backText: { fontFamily: t.fonts.label, color: c.text, fontSize: 16 },
+    title: {
+      fontFamily: t.fonts.headline,
+      fontSize: t.typography.h1,
+      color: c.text,
+      marginTop: t.spacing.md,
+    },
+    sub: {
+      fontFamily: t.fonts.body,
+      fontSize: 16,
+      color: c.textMuted,
+      marginTop: t.spacing.xs,
+      marginBottom: t.spacing.lg,
+      lineHeight: 23,
+    },
+    warn: {
+      fontFamily: t.fonts.body,
+      backgroundColor: c.surface,
+      color: c.text,
+      padding: t.spacing.sm,
+      borderRadius: t.radius.button,
+      marginBottom: t.spacing.md,
+      fontSize: 14,
+    },
+    notice: {
+      fontFamily: t.fonts.body,
+      color: c.successText,
+      fontSize: 14,
+      marginTop: t.spacing.xs,
+    },
+    submit: { marginTop: t.spacing.md },
+    link: {
+      minHeight: 44,
+      alignItems: "center",
+      justifyContent: "center",
+      marginTop: t.spacing.xs,
+    },
+    linkText: { fontFamily: t.fonts.label, color: c.text, fontSize: 15 },
+  });

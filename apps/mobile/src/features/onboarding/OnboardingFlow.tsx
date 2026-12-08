@@ -24,6 +24,7 @@ import { Choice, ErrorText, Field, PrimaryButton, ProgressBar } from "../../comp
 import { useMe, useSession } from "../../app/session";
 import { sankofaApi } from "../../services/api/sankofa";
 import { sankofaTheme as t } from "../../theme/tokens";
+import { usePalette, useThemedStyles, type Palette } from "../../theme/theme";
 import { deviceTimeZone, rewardMessage } from "../format";
 import { QuizBlock } from "../feed/cards/QuizBlock";
 import {
@@ -44,6 +45,7 @@ const STEPS: Step[] = ["profile", "worlds", "business", "goal", "reminder", "fir
  * who closes the app resumes where they left off. Everything stays editable later.
  */
 export function OnboardingFlow() {
+  const styles = useThemedStyles(makeStyles);
   const me = useMe();
   const { setMe, setGamification } = useSession();
   const p = me.profile;
@@ -260,6 +262,8 @@ export function OnboardingFlow() {
 
 /** Step 9: a 30-second story and one question that awards the first XP and starts the streak. */
 function FirstWin(props: { busy: boolean; onReward: (r: Reward) => void; onFinish: () => void }) {
+  const c = usePalette();
+  const styles = useThemedStyles(makeStyles);
   const [card, setCard] = useState<FeedCard | null>(null);
   const [failed, setFailed] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -283,7 +287,7 @@ function FirstWin(props: { busy: boolean; onReward: (r: Reward) => void; onFinis
       </>
     );
   }
-  if (!card) return <ActivityIndicator color={t.colors.navy} style={{ marginTop: t.spacing.xl }} />;
+  if (!card) return <ActivityIndicator color={c.text} style={{ marginTop: t.spacing.xl }} />;
 
   const story = card.type === "STORY_TRAILER" ? card.body : null;
   return (
@@ -323,6 +327,7 @@ function FirstWin(props: { busy: boolean; onReward: (r: Reward) => void; onFinis
 }
 
 function Title(props: { text: string; sub: string }) {
+  const styles = useThemedStyles(makeStyles);
   return (
     <View style={{ marginBottom: t.spacing.lg }}>
       <Text style={styles.title} accessibilityRole="header">
@@ -333,67 +338,68 @@ function Title(props: { text: string; sub: string }) {
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: t.colors.offWhite },
-  progress: { paddingHorizontal: t.spacing.lg, paddingTop: t.spacing.md },
-  content: { padding: t.spacing.lg, paddingBottom: t.spacing.xl },
-  title: {
-    fontFamily: t.fonts.headline,
-    fontSize: t.typography.h1,
-    color: t.colors.navy,
-    lineHeight: 34,
-  },
-  sub: {
-    fontFamily: t.fonts.body,
-    fontSize: 16,
-    color: t.colors.mutedText,
-    marginTop: t.spacing.xs,
-    lineHeight: 23,
-  },
-  group: {
-    fontFamily: t.fonts.label,
-    fontSize: 14,
-    color: t.colors.navy,
-    marginTop: t.spacing.md,
-    marginBottom: t.spacing.xs,
-  },
-  soon: {
-    fontFamily: t.fonts.body,
-    fontSize: 14,
-    color: t.colors.mutedText,
-    marginVertical: t.spacing.md,
-  },
-  gap: { marginTop: t.spacing.md },
-  story: {
-    backgroundColor: t.colors.navy,
-    borderRadius: t.radius.card,
-    padding: t.spacing.md,
-    marginBottom: t.spacing.md,
-  },
-  storyTitle: {
-    fontFamily: t.fonts.label,
-    color: t.colors.coral,
-    fontSize: 13,
-    letterSpacing: 0.8,
-  },
-  storyHook: {
-    fontFamily: t.fonts.title,
-    color: t.colors.white,
-    fontSize: 19,
-    marginTop: t.spacing.xs,
-    lineHeight: 26,
-  },
-  storyText: {
-    fontFamily: t.fonts.body,
-    color: t.colors.offWhite,
-    fontSize: 16,
-    lineHeight: 24,
-    marginTop: t.spacing.sm,
-  },
-  reward: {
-    fontFamily: t.fonts.title,
-    color: t.colors.successGreen,
-    fontSize: 16,
-    marginTop: t.spacing.sm,
-  },
-});
+const makeStyles = (c: Palette) =>
+  StyleSheet.create({
+    root: { flex: 1, backgroundColor: c.bg },
+    progress: { paddingHorizontal: t.spacing.lg, paddingTop: t.spacing.md },
+    content: { padding: t.spacing.lg, paddingBottom: t.spacing.xl },
+    title: {
+      fontFamily: t.fonts.headline,
+      fontSize: t.typography.h1,
+      color: c.text,
+      lineHeight: 34,
+    },
+    sub: {
+      fontFamily: t.fonts.body,
+      fontSize: 16,
+      color: c.textMuted,
+      marginTop: t.spacing.xs,
+      lineHeight: 23,
+    },
+    group: {
+      fontFamily: t.fonts.label,
+      fontSize: 14,
+      color: c.text,
+      marginTop: t.spacing.md,
+      marginBottom: t.spacing.xs,
+    },
+    soon: {
+      fontFamily: t.fonts.body,
+      fontSize: 14,
+      color: c.textMuted,
+      marginVertical: t.spacing.md,
+    },
+    gap: { marginTop: t.spacing.md },
+    story: {
+      backgroundColor: c.inverse,
+      borderRadius: t.radius.card,
+      padding: t.spacing.md,
+      marginBottom: t.spacing.md,
+    },
+    storyTitle: {
+      fontFamily: t.fonts.label,
+      color: t.colors.coral,
+      fontSize: 13,
+      letterSpacing: 0.8,
+    },
+    storyHook: {
+      fontFamily: t.fonts.title,
+      color: t.colors.white,
+      fontSize: 19,
+      marginTop: t.spacing.xs,
+      lineHeight: 26,
+    },
+    storyText: {
+      fontFamily: t.fonts.body,
+      color: t.colors.offWhite,
+      fontSize: 16,
+      lineHeight: 24,
+      marginTop: t.spacing.sm,
+    },
+    reward: {
+      fontFamily: t.fonts.title,
+      color: c.successText,
+      fontSize: 16,
+      marginTop: t.spacing.sm,
+    },
+  });
