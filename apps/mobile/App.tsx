@@ -3,14 +3,21 @@ import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AppRoot } from "./src/app/AppRoot";
 import { SessionProvider } from "./src/app/session";
+import { SplashScreen } from "./src/features/onboarding/SplashScreen";
+import { useBrandFonts } from "./src/theme/fonts";
 
 export default function App() {
+  const fontsReady = useBrandFonts();
   return (
     <SafeAreaProvider>
       <StatusBar style="light" />
-      <SessionProvider>
-        <AppRoot />
-      </SessionProvider>
+      {fontsReady ? (
+        <SessionProvider>
+          <AppRoot />
+        </SessionProvider>
+      ) : (
+        <SplashScreen />
+      )}
     </SafeAreaProvider>
   );
 }

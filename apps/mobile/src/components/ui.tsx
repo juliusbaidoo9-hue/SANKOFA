@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
   disabled: { opacity: 0.45 },
   pressed: { opacity: 0.85 },
   // Navy on coral is 5.9:1; white on coral would only be 2.7:1.
-  buttonText: { color: t.colors.navy, fontSize: 16, fontWeight: "700" },
+  buttonText: { fontFamily: t.fonts.title, color: t.colors.navy, fontSize: 16 },
   choice: {
     minHeight: 48,
     borderRadius: t.radius.button,
@@ -180,10 +180,11 @@ const styles = StyleSheet.create({
   choiceSelected: { backgroundColor: t.colors.navy },
   choiceCorrect: { backgroundColor: t.colors.successGreen, borderColor: t.colors.successGreen },
   choiceWrong: { backgroundColor: t.colors.wrongFill, borderColor: t.colors.wrongFill },
-  choiceText: { fontSize: 16, color: t.colors.navy, fontWeight: "500" },
+  choiceText: { fontFamily: t.fonts.label, fontSize: 16, color: t.colors.navy },
   field: { marginBottom: t.spacing.md },
-  label: { fontSize: 14, color: t.colors.charcoal, marginBottom: 6, fontWeight: "600" },
+  label: { fontFamily: t.fonts.label, fontSize: 14, color: t.colors.charcoal, marginBottom: 6 },
   input: {
+    fontFamily: t.fonts.body,
     minHeight: 48,
     borderRadius: t.radius.button,
     borderWidth: 1,
@@ -196,7 +197,7 @@ const styles = StyleSheet.create({
   track: {
     height: 8,
     borderRadius: 4,
-    backgroundColor: t.colors.lightGrey,
+    backgroundColor: t.colors.rule,
     overflow: "hidden",
   },
   fill: { height: 8, borderRadius: 4 },
@@ -209,7 +210,18 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: "#C9C9C4",
   },
-  toggleLabel: { fontSize: 16, fontWeight: "600", color: t.colors.charcoal },
-  toggleNote: { fontSize: 13, color: t.colors.mutedText, marginTop: 2, lineHeight: 18 },
-  error: { color: t.colors.wrongFill, fontSize: 14, marginTop: t.spacing.xs },
+  toggleLabel: { fontFamily: t.fonts.label, fontSize: 16, color: t.colors.charcoal },
+  toggleNote: {
+    fontFamily: t.fonts.body,
+    fontSize: 13,
+    color: t.colors.mutedText,
+    marginTop: 2,
+    lineHeight: 18,
+  },
+  error: {
+    fontFamily: t.fonts.body,
+    color: t.colors.wrongFill,
+    fontSize: 14,
+    marginTop: t.spacing.xs,
+  },
 });

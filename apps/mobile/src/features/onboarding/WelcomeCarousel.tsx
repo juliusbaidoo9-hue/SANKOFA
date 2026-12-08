@@ -11,7 +11,8 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { PrimaryButton } from "../../components/ui";
-import { SLOGAN, sankofaTheme as t } from "../../theme/tokens";
+import { HeaderLogo, Slogan } from "../../components/brand";
+import { sankofaTheme as t } from "../../theme/tokens";
 
 const SLIDES = [
   {
@@ -42,7 +43,7 @@ export function WelcomeCarousel(props: { onSignUp: () => void; onPreview: () => 
   return (
     <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
       <View style={styles.top}>
-        <Text style={styles.brand}>Sankofa</Text>
+        <HeaderLogo />
         {!isLast && (
           <Pressable
             accessibilityRole="button"
@@ -80,7 +81,9 @@ export function WelcomeCarousel(props: { onSignUp: () => void; onPreview: () => 
       </View>
 
       <View style={styles.actions}>
-        <Text style={styles.slogan}>{SLOGAN}</Text>
+        <View style={styles.slogan}>
+          <Slogan />
+        </View>
         <PrimaryButton label="Get started" onPress={props.onSignUp} />
         <Pressable accessibilityRole="button" onPress={props.onPreview} style={styles.preview}>
           <Text style={styles.previewText}>Look around first</Text>
@@ -99,29 +102,28 @@ const styles = StyleSheet.create({
     paddingHorizontal: t.spacing.lg,
     minHeight: 56,
   },
-  brand: { color: t.colors.offWhite, fontSize: 20, fontWeight: "700" },
   skip: { minHeight: 44, minWidth: 44, justifyContent: "center", alignItems: "flex-end" },
-  skipText: { color: t.colors.mutedOnNavy, fontSize: 16, fontWeight: "600" },
+  skipText: { fontFamily: t.fonts.label, color: t.colors.mutedOnNavy, fontSize: 16 },
   list: { flex: 1 },
   slide: { justifyContent: "center", paddingHorizontal: t.spacing.xl },
-  title: { color: t.colors.white, fontSize: 34, fontWeight: "700", lineHeight: 40 },
-  text: { color: t.colors.mutedOnNavy, fontSize: 18, lineHeight: 27, marginTop: t.spacing.md },
+  title: { fontFamily: t.fonts.headline, color: t.colors.white, fontSize: 34, lineHeight: 40 },
+  text: {
+    fontFamily: t.fonts.body,
+    color: t.colors.mutedOnNavy,
+    fontSize: 18,
+    lineHeight: 27,
+    marginTop: t.spacing.md,
+  },
   dots: { flexDirection: "row", justifyContent: "center", gap: 8, marginBottom: t.spacing.lg },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#3A4766" },
   dotActive: { backgroundColor: t.colors.coral, width: 20 },
   actions: { paddingHorizontal: t.spacing.lg, paddingBottom: t.spacing.md },
-  slogan: {
-    color: t.colors.coral,
-    fontSize: 15,
-    fontWeight: "600",
-    textAlign: "center",
-    marginBottom: t.spacing.md,
-  },
+  slogan: { marginBottom: t.spacing.md },
   preview: {
     minHeight: 48,
     alignItems: "center",
     justifyContent: "center",
     marginTop: t.spacing.xs,
   },
-  previewText: { color: t.colors.offWhite, fontSize: 16, fontWeight: "600" },
+  previewText: { fontFamily: t.fonts.label, color: t.colors.offWhite, fontSize: 16 },
 });
