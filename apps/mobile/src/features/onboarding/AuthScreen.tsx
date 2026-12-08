@@ -160,7 +160,7 @@ const styles = StyleSheet.create({
     marginBottom: t.spacing.md,
     fontSize: 14,
   },
-  notice: { color: "#1F7A55", fontSize: 14, marginTop: t.spacing.xs },
+  notice: { color: t.colors.successGreen, fontSize: 14, marginTop: t.spacing.xs },
   submit: { marginTop: t.spacing.md },
   link: { minHeight: 44, alignItems: "center", justifyContent: "center", marginTop: t.spacing.xs },
   linkText: { color: t.colors.navy, fontSize: 15, fontWeight: "600" },

@@ -325,7 +325,14 @@ function FirstWin(props: { busy: boolean; onReward: (r: Reward) => void; onFinis
           const line = rewardMessage(r);
           if (line) setMessage(line);
         }}
-        onAllCorrect={() => setAnswered(true)}
+        onAllCorrect={() => {
+          setAnswered(true);
+          // Mark the story done so it doesn't reappear at the top of the feed.
+          sankofaApi
+            .completeCard(card.id)
+            .then((result) => props.onReward(result.reward))
+            .catch(() => undefined);
+        }}
       />
       {message && <Text style={styles.reward}>{message}</Text>}
       <PrimaryButton
@@ -387,5 +394,10 @@ const styles = StyleSheet.create({
     lineHeight: 26,
   },
   storyText: { color: t.colors.offWhite, fontSize: 16, lineHeight: 24, marginTop: t.spacing.sm },
-  reward: { color: "#1F7A55", fontWeight: "700", fontSize: 16, marginTop: t.spacing.sm },
+  reward: {
+    color: t.colors.successGreen,
+    fontWeight: "700",
+    fontSize: 16,
+    marginTop: t.spacing.sm,
+  },
 });

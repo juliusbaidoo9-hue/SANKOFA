@@ -39,9 +39,9 @@ export function PrimaryButton(props: {
       ]}
     >
       {props.loading ? (
-        <ActivityIndicator color={variant === "ghost" ? t.colors.navy : t.colors.white} />
+        <ActivityIndicator color={variant === "navy" ? t.colors.white : t.colors.navy} />
       ) : (
-        <Text style={[styles.buttonText, variant === "ghost" && { color: t.colors.navy }]}>
+        <Text style={[styles.buttonText, variant === "navy" && { color: t.colors.white }]}>
           {props.label}
         </Text>
       )}
@@ -138,7 +138,8 @@ const styles = StyleSheet.create({
   },
   disabled: { opacity: 0.45 },
   pressed: { opacity: 0.85 },
-  buttonText: { color: t.colors.white, fontSize: 16, fontWeight: "600" },
+  // Navy on coral is 5.9:1; white on coral would only be 2.7:1.
+  buttonText: { color: t.colors.navy, fontSize: 16, fontWeight: "700" },
   choice: {
     minHeight: 48,
     borderRadius: t.radius.button,
@@ -151,8 +152,8 @@ const styles = StyleSheet.create({
     backgroundColor: t.colors.white,
   },
   choiceSelected: { backgroundColor: t.colors.navy },
-  choiceCorrect: { backgroundColor: "#1F7A55", borderColor: "#1F7A55" },
-  choiceWrong: { backgroundColor: t.colors.errorRed, borderColor: t.colors.errorRed },
+  choiceCorrect: { backgroundColor: t.colors.successGreen, borderColor: t.colors.successGreen },
+  choiceWrong: { backgroundColor: t.colors.wrongFill, borderColor: t.colors.wrongFill },
   choiceText: { fontSize: 16, color: t.colors.navy, fontWeight: "500" },
   field: { marginBottom: t.spacing.md },
   label: { fontSize: 14, color: t.colors.charcoal, marginBottom: 6, fontWeight: "600" },
@@ -173,5 +174,5 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   fill: { height: 8, borderRadius: 4 },
-  error: { color: t.colors.errorRed, fontSize: 14, marginTop: t.spacing.xs },
+  error: { color: t.colors.wrongFill, fontSize: 14, marginTop: t.spacing.xs },
 });

@@ -32,6 +32,7 @@ const SLIDES = [
 export function WelcomeCarousel(props: { onSignUp: () => void; onPreview: () => void }) {
   const { width } = useWindowDimensions();
   const [index, setIndex] = useState(0);
+  const [height, setHeight] = useState(0);
   const list = useRef<FlatList<(typeof SLIDES)[number]>>(null);
   const isLast = index === SLIDES.length - 1;
 
@@ -55,6 +56,8 @@ export function WelcomeCarousel(props: { onSignUp: () => void; onPreview: () => 
 
       <FlatList
         ref={list}
+        style={styles.list}
+        onLayout={(e) => setHeight(e.nativeEvent.layout.height)}
         data={SLIDES}
         keyExtractor={(s) => s.title}
         horizontal
@@ -63,7 +66,7 @@ export function WelcomeCarousel(props: { onSignUp: () => void; onPreview: () => 
         onMomentumScrollEnd={onScroll}
         getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })}
         renderItem={({ item }) => (
-          <View style={[styles.slide, { width }]}>
+          <View style={[styles.slide, { width, height: height || undefined }]}>
             <Text style={styles.title}>{item.title}</Text>
             <Text style={styles.text}>{item.text}</Text>
           </View>
@@ -99,7 +102,8 @@ const styles = StyleSheet.create({
   brand: { color: t.colors.offWhite, fontSize: 20, fontWeight: "700" },
   skip: { minHeight: 44, minWidth: 44, justifyContent: "center", alignItems: "flex-end" },
   skipText: { color: t.colors.mutedOnNavy, fontSize: 16, fontWeight: "600" },
-  slide: { flex: 1, justifyContent: "center", paddingHorizontal: t.spacing.xl },
+  list: { flex: 1 },
+  slide: { justifyContent: "center", paddingHorizontal: t.spacing.xl },
   title: { color: t.colors.white, fontSize: 34, fontWeight: "700", lineHeight: 40 },
   text: { color: t.colors.mutedOnNavy, fontSize: 18, lineHeight: 27, marginTop: t.spacing.md },
   dots: { flexDirection: "row", justifyContent: "center", gap: 8, marginBottom: t.spacing.lg },

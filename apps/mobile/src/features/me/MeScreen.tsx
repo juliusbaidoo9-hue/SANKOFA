@@ -98,7 +98,7 @@ export function MeScreen() {
         {saved?.map((c) => (
           <View key={c.id} style={styles.savedRow}>
             <Text style={styles.savedTitle}>{c.title}</Text>
-            <Text style={styles.small}>{c.type.replace("_", " ").toLowerCase()}</Text>
+            <Text style={styles.small}>{c.type.replaceAll("_", " ").toLowerCase()}</Text>
           </View>
         ))}
 
@@ -140,7 +140,7 @@ const styles = StyleSheet.create({
   },
   level: {
     fontSize: 16,
-    color: t.colors.coral,
+    color: t.colors.coralText,
     fontWeight: "700",
     textAlign: "center",
     marginTop: 4,

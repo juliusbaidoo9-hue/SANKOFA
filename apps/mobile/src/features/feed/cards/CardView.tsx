@@ -161,7 +161,7 @@ function Action(props: { label: string; active: boolean; dark: boolean; onPress:
         style={[
           styles.actionText,
           props.dark && { color: t.colors.offWhite },
-          props.active && { color: t.colors.coral },
+          props.active && { color: props.dark ? t.colors.coral : t.colors.coralText },
         ]}
       >
         {props.label}
@@ -281,13 +281,16 @@ function SkillBite(props: {
   const { width } = useWindowDimensions();
   const slideWidth = width - t.spacing.lg * 2;
   const [index, setIndex] = useState(0);
+  const list = React.useRef<FlatList<(typeof props.card.body.slides)[number]>>(null);
   const slides = props.card.body.slides;
   const onLast = index >= slides.length - 1;
 
   return (
     <View>
       <FlatList
+        ref={list}
         data={slides}
+        getItemLayout={(_, i) => ({ length: slideWidth, offset: slideWidth * i, index: i })}
         keyExtractor={(s) => s.heading}
         horizontal
         pagingEnabled
@@ -304,9 +307,25 @@ function SkillBite(props: {
           </View>
         )}
       />
-      <Text style={styles.counter}>
-        {index + 1} / {slides.length} {onLast ? "" : "· swipe for more"}
-      </Text>
+      <View style={styles.slideNav}>
+        <Text style={styles.counter}>
+          {index + 1} / {slides.length}
+        </Text>
+        {!onLast && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Next slide"
+            onPress={() => {
+              const next = Math.min(index + 1, slides.length - 1);
+              list.current?.scrollToIndex({ index: next });
+              setIndex(next);
+            }}
+            style={styles.next}
+          >
+            <Text style={styles.nextText}>Next</Text>
+          </Pressable>
+        )}
+      </View>
       {onLast && (
         <View style={styles.tryBox}>
           <Text style={styles.label}>Try this today</Text>
@@ -378,7 +397,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: "700",
     letterSpacing: 1.2,
-    color: t.colors.coral,
+    color: t.colors.coralText,
     marginBottom: t.spacing.xs,
   },
   title: {
@@ -425,7 +444,15 @@ const styles = StyleSheet.create({
     color: t.colors.navy,
     marginBottom: t.spacing.xs,
   },
-  counter: { fontSize: 13, color: t.colors.mutedText, marginTop: t.spacing.sm },
+  slideNav: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginTop: t.spacing.xs,
+  },
+  counter: { fontSize: 13, color: t.colors.mutedText },
+  next: { minHeight: 44, minWidth: 64, alignItems: "flex-end", justifyContent: "center" },
+  nextText: { fontSize: 16, fontWeight: "700", color: t.colors.coralText },
   tryBox: {
     backgroundColor: t.colors.lightGrey,
     borderRadius: t.radius.card,
@@ -445,5 +472,5 @@ const styles = StyleSheet.create({
   },
   action: { minHeight: 44, minWidth: 64, justifyContent: "center" },
   actionText: { fontSize: 15, fontWeight: "600", color: t.colors.navy },
-  done: { marginLeft: "auto", fontSize: 14, fontWeight: "700", color: "#1F7A55" },
+  done: { marginLeft: "auto", fontSize: 14, fontWeight: "700", color: t.colors.successGreen },
 });
