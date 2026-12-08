@@ -13,11 +13,20 @@
       "package": "com.sankofa.app",
       "adaptiveIcon": {
         "backgroundColor": "#14213D"
-      }
+      },
+      "permissions": ["POST_NOTIFICATIONS"]
     },
     "ios": {
       "bundleIdentifier": "com.sankofa.app",
       "supportsTablet": false
-    }
+    },
+    "plugins": [
+      [
+        "expo-notifications",
+        {
+          "color": "#14213D"
+        }
+      ]
+    ]
   }
 }

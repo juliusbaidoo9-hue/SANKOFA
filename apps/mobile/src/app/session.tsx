@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import type { GamificationSummary, Me } from "@sankofa/contracts";
 import { signOut as firebaseSignOut, watchAuthState } from "../services/auth/firebase";
 import { sankofaApi } from "../services/api/sankofa";
+import { cancelAllReminders, syncReminders } from "../services/notifications/reminders";
 
 type SessionState =
   | { status: "loading" }
@@ -52,6 +53,12 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     });
   }, [startSession]);
 
+  // Keep local reminders in step with settings and today's goal.
+  const signedInMe = state.status === "signedIn" ? state.me : null;
+  useEffect(() => {
+    if (signedInMe?.profile.onboardingCompleted) void syncReminders(signedInMe);
+  }, [signedInMe]);
+
   const value = useMemo<SessionValue>(
     () => ({
       state,
@@ -64,6 +71,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
             : prev,
         ),
       signOut: async () => {
+        await cancelAllReminders();
         await firebaseSignOut();
         setState({ status: "signedOut" });
       },
