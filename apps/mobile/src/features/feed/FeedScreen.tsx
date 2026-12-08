@@ -17,6 +17,7 @@ import { sankofaTheme as t } from "../../theme/tokens";
 import { rewardMessage, streakLabel } from "../format";
 import { CardView } from "./cards/CardView";
 import { RewardToast } from "./RewardToast";
+import { cardCache } from "../../services/offline/storage";
 
 type FeedItem = { kind: "card"; card: FeedCard } | { kind: "caughtUp" };
 
@@ -57,18 +58,32 @@ export function FeedScreen() {
     });
   }, []);
 
+  const [offline, setOffline] = useState(false);
+
   const loadFirst = useCallback(async () => {
     try {
       const page = await sankofaApi.getFeed();
       caughtUpShown.current = false;
       append(page, true);
       setCursor(page.nextCursor);
+      setOffline(false);
       setStatus("ready");
+      void cardCache.saveFeed(me.id, page).catch(() => undefined);
     } catch (e) {
+      // Offline or slow network: fall back to the last feed kept on the phone.
+      const cached = await cardCache.loadFeed(me.id);
+      if (cached && cached.cards.length > 0) {
+        caughtUpShown.current = false;
+        append(cached, true);
+        setCursor(null);
+        setOffline(true);
+        setStatus("ready");
+        return;
+      }
       setError(e instanceof Error ? e.message : "Couldn't load your feed.");
       setStatus("error");
     }
-  }, [append]);
+  }, [append, me.id]);
 
   useEffect(() => {
     void loadFirst();
@@ -119,6 +134,11 @@ export function FeedScreen() {
         </Text>
       </View>
 
+      {offline && (
+        <Text style={styles.offline} accessibilityLiveRegion="polite">
+          You're offline. Showing your last feed. Pull down to retry.
+        </Text>
+      )}
       <View style={styles.feed} onLayout={onLayout}>
         {status === "loading" && (
           <ActivityIndicator style={styles.center} color={t.colors.offWhite} />
@@ -190,6 +210,14 @@ const styles = StyleSheet.create({
   brand: { color: t.colors.offWhite, fontSize: 18, fontWeight: "700" },
   stats: { color: t.colors.offWhite, fontSize: 14, fontWeight: "600" },
   feed: { flex: 1 },
+  offline: {
+    color: t.colors.navy,
+    backgroundColor: t.colors.mint,
+    fontSize: 13,
+    fontWeight: "600",
+    textAlign: "center",
+    paddingVertical: 6,
+  },
   center: { flex: 1, alignItems: "center", justifyContent: "center", padding: t.spacing.lg },
   message: { color: t.colors.mutedOnNavy, fontSize: 16, textAlign: "center", lineHeight: 23 },
   caughtUpTitle: {

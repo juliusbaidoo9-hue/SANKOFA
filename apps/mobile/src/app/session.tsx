@@ -3,6 +3,7 @@ import type { GamificationSummary, Me } from "@sankofa/contracts";
 import { signOut as firebaseSignOut, watchAuthState } from "../services/auth/firebase";
 import { sankofaApi } from "../services/api/sankofa";
 import { cancelAllReminders, syncReminders } from "../services/notifications/reminders";
+import { cardCache } from "../services/offline/storage";
 
 type SessionState =
   | { status: "loading" }
@@ -72,6 +73,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
         ),
       signOut: async () => {
         await cancelAllReminders();
+        if (state.status === "signedIn") await cardCache.clear(state.me.id).catch(() => undefined);
         await firebaseSignOut();
         setState({ status: "signedOut" });
       },

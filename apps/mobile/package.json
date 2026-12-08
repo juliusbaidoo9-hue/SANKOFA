@@ -13,6 +13,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@react-native-async-storage/async-storage": "2.2.0",
     "@sankofa/contracts": "workspace:*",
     "expo": "^58.1.1",
     "expo-notifications": "~58.1.11",
