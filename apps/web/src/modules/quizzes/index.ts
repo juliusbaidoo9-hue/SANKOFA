@@ -1,6 +1,5 @@
 /**
  * Quizzes module boundary.
- * Owns quiz bank management, question validation, attempt submission,
- * and first-try accuracy evaluation.
+ * Owns quiz bank questions, attempt submission, and first-try scoring.
  */
-export const QUIZZES_MODULE = "quizzes" as const;
+export { SECONDS_PER_QUESTION, submitQuizAnswer } from "./quizzes.service";

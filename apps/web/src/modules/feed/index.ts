@@ -1,6 +1,6 @@
 /**
  * Feed module boundary.
- * Owns personalised feed assembly, 10-card cursor pagination, daily mix rules,
- * guest 3-card preview gating, and "all caught up" evergreen fallback.
+ * Owns personalised feed assembly, 10-card cursor pagination, guest 3-card
+ * preview, the onboarding first-win card, and the "all caught up" evergreen fallback.
  */
-export const FEED_MODULE = "feed" as const;
+export { getFeedPage, getFirstWinCard, getGuestPreview, mapCardsForViewer } from "./feed.service";

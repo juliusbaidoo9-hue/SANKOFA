@@ -1,0 +1,173 @@
+import React, { useCallback, useEffect, useState } from "react";
+import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import type { FeedCard } from "@sankofa/contracts";
+import { PrimaryButton, ProgressBar } from "../../components/ui";
+import { useMe, useSession } from "../../app/session";
+import { sankofaApi } from "../../services/api/sankofa";
+import { sankofaTheme as t } from "../../theme/tokens";
+import { LEVEL_NAMES, streakLabel } from "../format";
+
+/** Me: level, XP, streak, today's goal and saved cards. Settings arrive in a follow-up. */
+export function MeScreen() {
+  const me = useMe();
+  const { refresh, signOut } = useSession();
+  const [saved, setSaved] = useState<FeedCard[] | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const g = me.gamification;
+
+  const loadSaved = useCallback(async () => {
+    try {
+      setSaved(await sankofaApi.getSaved());
+    } catch {
+      setSaved([]);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadSaved();
+  }, [loadSaved]);
+
+  async function onRefresh() {
+    setRefreshing(true);
+    await Promise.all([refresh(), loadSaved()]);
+    setRefreshing(false);
+  }
+
+  const goalPct = g.today.goalSeconds ? g.today.secondsLearned / g.today.goalSeconds : 0;
+
+  return (
+    <SafeAreaView style={styles.root} edges={["top"]}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={() => void onRefresh()} />
+        }
+      >
+        <View style={styles.avatar} accessibilityElementsHidden>
+          <Text style={styles.avatarText}>
+            {(me.profile.firstName ?? "S").slice(0, 1).toUpperCase()}
+          </Text>
+        </View>
+        <Text style={styles.name} accessibilityRole="header">
+          {me.profile.firstName ?? "Learner"}
+        </Text>
+        <Text style={styles.level}>
+          Level {g.level.number} · {LEVEL_NAMES[g.level.title]}
+        </Text>
+
+        <View style={styles.panel}>
+          <View style={styles.row}>
+            <Text style={styles.big}>{g.totalXp} XP</Text>
+            <Text style={styles.small}>
+              {g.level.nextThreshold !== null && g.level.nextTitle
+                ? `${g.level.nextThreshold - g.totalXp} XP to ${LEVEL_NAMES[g.level.nextTitle]}`
+                : "Top level reached"}
+            </Text>
+          </View>
+          <ProgressBar value={g.level.progress} color={t.colors.coral} />
+        </View>
+
+        <View style={styles.panel}>
+          <Text style={styles.big}>{streakLabel(g.currentStreak)}</Text>
+          <Text style={styles.small}>
+            Longest: {g.longestStreak} {g.longestStreak === 1 ? "day" : "days"} ·{" "}
+            {g.streakFreezeAvailable
+              ? "Weekly streak freeze ready"
+              : "Streak freeze used this week"}
+          </Text>
+        </View>
+
+        <View style={styles.panel}>
+          <View style={styles.row}>
+            <Text style={styles.big}>Today</Text>
+            <Text style={styles.small}>
+              {g.today.goalMet
+                ? "Goal met"
+                : `${Math.floor(g.today.secondsLearned / 60)} of ${g.today.goalSeconds / 60} min`}
+            </Text>
+          </View>
+          <ProgressBar value={goalPct} />
+        </View>
+
+        <Text style={styles.section}>Saved</Text>
+        {saved === null && <Text style={styles.small}>Loading…</Text>}
+        {saved?.length === 0 && (
+          <Text style={styles.small}>Tap Save on any card to keep it here.</Text>
+        )}
+        {saved?.map((c) => (
+          <View key={c.id} style={styles.savedRow}>
+            <Text style={styles.savedTitle}>{c.title}</Text>
+            <Text style={styles.small}>{c.type.replaceAll("_", " ").toLowerCase()}</Text>
+          </View>
+        ))}
+
+        <PrimaryButton
+          label="Sign out"
+          variant="ghost"
+          onPress={() => void signOut()}
+          style={styles.signOut}
+        />
+        <View style={styles.footer}>
+          <Text style={styles.small}>
+            Preferences, reminders and account deletion are coming next.
+          </Text>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: t.colors.offWhite },
+  content: { padding: t.spacing.lg, paddingBottom: t.spacing.xl },
+  avatar: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: t.colors.navy,
+    alignItems: "center",
+    justifyContent: "center",
+    alignSelf: "center",
+  },
+  avatarText: { color: t.colors.white, fontSize: 30, fontWeight: "700" },
+  name: {
+    fontSize: t.typography.h1,
+    fontWeight: "700",
+    color: t.colors.navy,
+    textAlign: "center",
+    marginTop: t.spacing.sm,
+  },
+  level: {
+    fontSize: 16,
+    color: t.colors.coralText,
+    fontWeight: "700",
+    textAlign: "center",
+    marginTop: 4,
+  },
+  panel: {
+    backgroundColor: t.colors.white,
+    borderRadius: t.radius.card,
+    padding: t.spacing.md,
+    marginTop: t.spacing.md,
+    gap: t.spacing.xs,
+  },
+  row: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" },
+  big: { fontSize: 18, fontWeight: "700", color: t.colors.navy },
+  small: { fontSize: 14, color: t.colors.mutedText },
+  section: {
+    fontSize: 18,
+    fontWeight: "700",
+    color: t.colors.navy,
+    marginTop: t.spacing.lg,
+    marginBottom: t.spacing.xs,
+  },
+  savedRow: {
+    paddingVertical: t.spacing.sm,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: "#C9C9C4",
+  },
+  savedTitle: { fontSize: 16, fontWeight: "600", color: t.colors.charcoal },
+  signOut: { marginTop: t.spacing.xl },
+  footer: { marginTop: t.spacing.md, alignItems: "center" },
+});

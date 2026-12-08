@@ -1,5 +1,5 @@
 /**
  * Progress module boundary.
- * Owns content completions, saved items, daily goal tracking, and watch/read history.
+ * Owns content completions, likes, saved items, and daily goal tracking.
  */
-export const PROGRESS_MODULE = "progress" as const;
+export { completeCard, listSavedCards, updateCardInteraction } from "./progress.service";
