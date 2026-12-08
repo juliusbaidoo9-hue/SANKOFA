@@ -8,6 +8,7 @@ import {
   AdminUserListResponseSchema,
   AdminUserResponseSchema,
   ChangeRoleRequestSchema,
+  AdminScheduleResponseSchema,
   AdminReportListResponseSchema,
   AdminReportResponseSchema,
   ContentQualityResponseSchema,
@@ -194,6 +195,7 @@ export function buildOpenApiSpec(serverUrl = "/api/v1") {
         AdminReportResponse: fromZod(AdminReportResponseSchema),
         ResolveReportRequest: fromZod(ResolveReportRequestSchema),
         ContentQualityResponse: fromZod(ContentQualityResponseSchema),
+        AdminScheduleResponse: fromZod(AdminScheduleResponseSchema),
       },
     },
     paths: {
@@ -652,6 +654,25 @@ export function buildOpenApiSpec(serverUrl = "/api/v1") {
           responses: {
             "200": { description: "OK", content: json(ref("ContentQualityResponse")) },
             ...errorResponses(["401", "403"]),
+          },
+        },
+      },
+      "/admin/schedule": {
+        get: {
+          tags: ["Admin"],
+          summary: "Schedule calendar",
+          description:
+            "Scheduled and published cards per day (Ghana time) from `from` (YYYY-MM-DD, default today) for `days` days (1 to 31, default 7). Flags days with no Daily Pulse and lists approved cards that still need a date.",
+          security: [{ BearerAuth: [] }],
+          parameters: ["from", "days"].map((name) => ({
+            name,
+            in: "query",
+            required: false,
+            schema: { type: "string" },
+          })),
+          responses: {
+            "200": { description: "OK", content: json(ref("AdminScheduleResponse")) },
+            ...errorResponses(["400", "401", "403"]),
           },
         },
       },

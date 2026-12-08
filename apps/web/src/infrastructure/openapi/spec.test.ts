@@ -33,6 +33,7 @@ describe("OpenAPI spec", () => {
       "/admin/reports",
       "/admin/reports/{reportId}",
       "/admin/quality",
+      "/admin/schedule",
     ]) {
       expect(spec.paths).toHaveProperty([path]);
     }

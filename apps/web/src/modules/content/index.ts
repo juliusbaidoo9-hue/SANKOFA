@@ -18,6 +18,7 @@ export {
   getAdminMe,
   getCard,
   getCardAudit,
+  getSchedule,
   ingestAiDraft,
   listCards,
   listQuizQuestions,

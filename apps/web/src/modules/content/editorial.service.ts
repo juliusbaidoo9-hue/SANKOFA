@@ -16,7 +16,13 @@ import {
   type ContentStatus,
 } from "@sankofa/contracts";
 import type { z } from "zod";
+import {
+  AdminScheduleQuerySchema,
+  type AdminSchedule,
+  type ScheduleEntry,
+} from "@sankofa/contracts";
 import { prisma } from "@/infrastructure/database/prisma";
+import { addDays, buildScheduleDays, dayKey, startOfDay } from "./schedule.domain";
 import { findAuditEntries, recordAudit } from "@/modules/audit";
 import { assertHasRole, type AuthActor } from "@/shared/authorization/rbac";
 import { NotFoundError, ValidationError } from "@/shared/errors/app-error";
@@ -37,6 +43,7 @@ import {
   findEditorCard,
   listEditorCards,
   listQuizBank,
+  listScheduleCards,
   syncClaims,
   syncQuestions,
   updateCardRow,
@@ -463,5 +470,41 @@ export async function listQuizQuestions(
     total,
     page: query.page,
     pageSize: ADMIN_PAGE_SIZE,
+  };
+}
+
+/** CMS schedule calendar: what goes live on each day, and approved cards still needing a date. */
+export async function getSchedule(
+  actor: AuthActor | null,
+  rawQuery: unknown,
+  db: Db = prisma,
+  now: Date = new Date(),
+): Promise<AdminSchedule> {
+  assertHasRole(actor, CMS_READ_ROLES);
+  const query = parseSchema(AdminScheduleQuerySchema, rawQuery);
+  const today = dayKey(now);
+  const from = query.from ?? today;
+  const end = addDays(from, query.days);
+  const { dated, unscheduled } = await listScheduleCards(db, startOfDay(from), startOfDay(end));
+  const toEntry = (c: (typeof dated)[number]): ScheduleEntry => ({
+    id: c.id,
+    title: c.title,
+    type: c.type,
+    status: c.status,
+    origin: c.origin,
+    worlds: c.worlds,
+    publishedAt: c.publishedAt?.toISOString() ?? null,
+    isLive: isLive(c.status, c.publishedAt, now),
+  });
+  const days = buildScheduleDays(dated, from, query.days).map((d) => ({
+    ...d,
+    items: d.items.map(toEntry),
+  }));
+  return {
+    from,
+    to: addDays(from, query.days - 1),
+    today,
+    days,
+    unscheduled: unscheduled.map(toEntry),
   };
 }

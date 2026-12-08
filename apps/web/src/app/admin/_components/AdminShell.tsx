@@ -11,6 +11,7 @@ import { SignIn } from "./SignIn";
 const NAV = [
   { href: "/admin", label: "Content" },
   { href: "/admin/inbox", label: "AI drafts inbox" },
+  { href: "/admin/schedule", label: "Schedule" },
   { href: "/admin/reports", label: "Reports" },
   { href: "/admin/quizzes", label: "Quiz bank" },
   { href: "/admin/media", label: "Photos" },

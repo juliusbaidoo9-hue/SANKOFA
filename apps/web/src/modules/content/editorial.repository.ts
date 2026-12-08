@@ -191,3 +191,35 @@ export async function listQuizBank(db: DbClient, f: { q?: string; skip: number; 
 export function findActorEmail(db: DbClient, userId: string) {
   return db.authIdentity.findFirst({ where: { userId }, select: { email: true } });
 }
+
+const scheduleSelect = {
+  id: true,
+  title: true,
+  type: true,
+  status: true,
+  origin: true,
+  worlds: true,
+  publishedAt: true,
+} as const;
+
+/** Scheduled and published cards going live in [start, end), plus approved cards with no date. */
+export async function listScheduleCards(db: DbClient, start: Date, end: Date) {
+  const [dated, unscheduled] = await Promise.all([
+    db.contentCard.findMany({
+      where: {
+        status: { in: ["SCHEDULED", "PUBLISHED"] },
+        publishedAt: { gte: start, lt: end },
+      },
+      orderBy: [{ publishedAt: "asc" }, { id: "asc" }],
+      select: scheduleSelect,
+      take: 500,
+    }),
+    db.contentCard.findMany({
+      where: { status: "APPROVED" },
+      orderBy: [{ updatedAt: "asc" }, { id: "asc" }],
+      select: scheduleSelect,
+      take: 100,
+    }),
+  ]);
+  return { dated, unscheduled };
+}
