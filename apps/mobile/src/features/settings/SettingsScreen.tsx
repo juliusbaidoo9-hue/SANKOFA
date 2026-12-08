@@ -8,7 +8,14 @@ import { sankofaApi } from "../../services/api/sankofa";
 import { sankofaTheme as t } from "../../theme/tokens";
 import { useThemedStyles, type Palette } from "../../theme/theme";
 import { deviceTimeZone } from "../format";
-import { formatTime, REMINDER_TIMES, WORLDS } from "../onboarding/options";
+import {
+  formatTime,
+  INDUSTRIES,
+  REMINDER_TIMES,
+  STAGES,
+  TEAM_SIZES,
+  WORLDS,
+} from "../onboarding/options";
 
 /**
  * Me > Settings: everything chosen in onboarding stays editable here, plus
@@ -25,6 +32,15 @@ export function SettingsScreen(props: { onClose: () => void }) {
   const [confirmDelete, setConfirmDelete] = useState("");
   const [deleting, setDeleting] = useState(false);
   const [deletedBy, setDeletedBy] = useState<string | null>(null);
+  const [firstName, setFirstName] = useState(p.firstName ?? "");
+  const [country, setCountry] = useState(p.country ?? "");
+  const [city, setCity] = useState(p.city ?? "");
+  const aboutChanged =
+    firstName.trim() !== (p.firstName ?? "") ||
+    country.trim() !== (p.country ?? "") ||
+    city.trim() !== (p.city ?? "");
+  const aboutValid =
+    Boolean(firstName.trim()) && country.trim().length >= 2 && Boolean(city.trim());
 
   async function save(input: UpdateProfileRequest) {
     setSaving(true);
@@ -35,13 +51,7 @@ export function SettingsScreen(props: { onClose: () => void }) {
       ...me,
       profile: {
         ...p,
-        ...("worlds" in input && input.worlds ? { worlds: input.worlds } : {}),
-        ...("dailyGoalMinutes" in input && input.dailyGoalMinutes
-          ? { dailyGoalMinutes: input.dailyGoalMinutes }
-          : {}),
-        ...("reminderTime" in input && input.reminderTime
-          ? { reminderTime: input.reminderTime }
-          : {}),
+        ...profileFields(input),
         settings: { ...p.settings, ...pickSettings(input) },
       },
     });
@@ -113,6 +123,68 @@ export function SettingsScreen(props: { onClose: () => void }) {
 
       <ScrollView contentContainerStyle={styles.content}>
         <ErrorText message={error} />
+
+        <Text style={styles.section}>About you</Text>
+        <Field
+          label="First name"
+          value={firstName}
+          onChangeText={setFirstName}
+          autoComplete="given-name"
+          maxLength={60}
+        />
+        <Field
+          label="Country"
+          value={country}
+          onChangeText={setCountry}
+          autoComplete="country"
+          maxLength={60}
+        />
+        <Field label="City or town" value={city} onChangeText={setCity} maxLength={80} />
+        {aboutChanged ? (
+          <PrimaryButton
+            label="Save"
+            disabled={!aboutValid}
+            loading={saving}
+            onPress={() =>
+              void save({ firstName: firstName.trim(), country: country.trim(), city: city.trim() })
+            }
+          />
+        ) : null}
+
+        <Text style={styles.section}>My business</Text>
+        <Text style={styles.label}>Industry</Text>
+        <View style={styles.wrapRow}>
+          {INDUSTRIES.map((o) => (
+            <Choice
+              key={o.value}
+              label={o.label}
+              selected={p.industry === o.value}
+              onPress={() => void save({ industry: o.value })}
+            />
+          ))}
+        </View>
+        <Text style={styles.label}>Stage</Text>
+        <View style={styles.wrapRow}>
+          {STAGES.map((o) => (
+            <Choice
+              key={o.value}
+              label={o.label}
+              selected={p.businessStage === o.value}
+              onPress={() => void save({ businessStage: o.value })}
+            />
+          ))}
+        </View>
+        <Text style={styles.label}>Team size</Text>
+        <View style={styles.wrapRow}>
+          {TEAM_SIZES.map((o) => (
+            <Choice
+              key={o.value}
+              label={o.label}
+              selected={p.teamSize === o.value}
+              onPress={() => void save({ teamSize: o.value })}
+            />
+          ))}
+        </View>
 
         <Text style={styles.section}>My worlds</Text>
         {WORLDS.map((w) => (
@@ -217,6 +289,26 @@ export function SettingsScreen(props: { onClose: () => void }) {
   );
 }
 
+type Profile = ReturnType<typeof useMe>["profile"];
+
+/** Profile fields (not toggles) from an update, for the optimistic copy. */
+function profileFields(input: UpdateProfileRequest): Partial<Profile> {
+  const keys = [
+    "firstName",
+    "country",
+    "city",
+    "worlds",
+    "industry",
+    "businessStage",
+    "teamSize",
+    "dailyGoalMinutes",
+    "reminderTime",
+  ] as const;
+  const out: Partial<Record<(typeof keys)[number], unknown>> = {};
+  for (const k of keys) if (input[k] !== undefined) out[k] = input[k];
+  return out as Partial<Profile>;
+}
+
 function pickSettings(input: UpdateProfileRequest) {
   const out: Partial<ReturnType<typeof useMe>["profile"]["settings"]> = {};
   if (input.dailyReminderEnabled !== undefined)
@@ -251,6 +343,14 @@ const makeStyles = (c: Palette) =>
       marginBottom: t.spacing.xs,
     },
     row: { flexDirection: "row", gap: t.spacing.xs },
+    wrapRow: { flexDirection: "row", flexWrap: "wrap", columnGap: t.spacing.xs },
+    label: {
+      fontFamily: t.fonts.label,
+      fontSize: 14,
+      color: c.textMuted,
+      marginTop: t.spacing.xs,
+      marginBottom: 6,
+    },
     times: {
       flexDirection: "row",
       flexWrap: "wrap",
