@@ -187,8 +187,7 @@ describe("drafts", () => {
 });
 
 describe("config", () => {
-  it("needs explicit parts and refuses the stubs in production", () => {
-    expect(() => getPipelineDeps({ NODE_ENV: "development" })).toThrow("not set up");
+  it("refuses the stubs in production and unknown parts anywhere", () => {
     expect(() =>
       getPipelineDeps({
         NODE_ENV: "production",

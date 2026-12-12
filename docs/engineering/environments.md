@@ -47,27 +47,32 @@ Copy `.env.example` from the repository root and configure the required values f
 
 ### Server-Only (`apps/web`)
 
-| Variable                    | Required                | Description                                                                                                                          |
-| :-------------------------- | :---------------------- | :----------------------------------------------------------------------------------------------------------------------------------- |
-| `NODE_ENV`                  | Yes                     | `development`, `test`, or `production`                                                                                               |
-| `DATABASE_URL`              | Yes                     | Pooled PostgreSQL connection string for Prisma runtime                                                                               |
-| `DIRECT_URL`                | Yes                     | Direct PostgreSQL connection string for Prisma migrations                                                                            |
-| `FIREBASE_PROJECT_ID`       | Yes (for auth)          | Firebase project ID used by Firebase Admin SDK                                                                                       |
-| `FIREBASE_CLIENT_EMAIL`     | Yes (for auth)          | Service account client email for Firebase Admin SDK                                                                                  |
-| `FIREBASE_PRIVATE_KEY`      | Yes (for auth)          | Service account private key (preserve `\n` escapes in env vars)                                                                      |
-| `APP_BASE_URL`              | Yes                     | Public base URL of `apps/web` (e.g. `http://localhost:3000`)                                                                         |
-| `MEDIA_STORAGE`             | Yes in production       | `supabase` (staging/production) or `local` (development default)                                                                     |
-| `SUPABASE_URL`              | With `supabase` storage | Supabase project URL, e.g. `https://<ref>.supabase.co`                                                                               |
-| `SUPABASE_SERVICE_ROLE_KEY` | With `supabase` storage | Service role key used only by the server to upload and delete photos                                                                 |
-| `MEDIA_BUCKET`              | No                      | Public-read Supabase Storage bucket for card photos (default `media`)                                                                |
-| `MEDIA_LOCAL_DIR`           | No                      | Folder for `local` storage (default `apps/web/.media`, git-ignored)                                                                  |
-| `CONTENT_PIPELINE_SECRET`   | For AI drafts           | Shared secret the AI content pipeline sends to `POST /api/v1/internal/ai-drafts` and `POST /api/v1/internal/pipeline/run`            |
-| `CONTENT_PIPELINE_SOURCES`  | For pipeline runs       | Comma-separated source ids. Only `stub` exists today (refused in production)                                                         |
-| `CONTENT_PIPELINE_DRAFTER`  | For pipeline runs       | Drafter id. Only `stub` exists today (refused in production)                                                                         |
-| `NOTION_TOKEN`              | Legend Story importer   | Notion internal integration secret with access to the Video Queue database (script only, never the app)                              |
-| `NOTION_VIDEO_QUEUE_ID`     | Legend Story importer   | Notion data source id of the Video Queue                                                                                             |
-| `SANKOFA_CMS_URL`           | No                      | CMS the importer posts to (default `http://localhost:3000`)                                                                          |
-| `DEV_AUTH_ENABLED`          | Local only              | `true` lets `Bearer dev:<email>` sign in without Firebase. Refused when `NODE_ENV=production`; never set it on staging or production |
+| Variable                      | Required                | Description                                                                                                                                |
+| :---------------------------- | :---------------------- | :----------------------------------------------------------------------------------------------------------------------------------------- |
+| `NODE_ENV`                    | Yes                     | `development`, `test`, or `production`                                                                                                     |
+| `DATABASE_URL`                | Yes                     | Pooled PostgreSQL connection string for Prisma runtime                                                                                     |
+| `DIRECT_URL`                  | Yes                     | Direct PostgreSQL connection string for Prisma migrations                                                                                  |
+| `FIREBASE_PROJECT_ID`         | Yes (for auth)          | Firebase project ID used by Firebase Admin SDK                                                                                             |
+| `FIREBASE_CLIENT_EMAIL`       | Yes (for auth)          | Service account client email for Firebase Admin SDK                                                                                        |
+| `FIREBASE_PRIVATE_KEY`        | Yes (for auth)          | Service account private key (preserve `\n` escapes in env vars)                                                                            |
+| `APP_BASE_URL`                | Yes                     | Public base URL of `apps/web` (e.g. `http://localhost:3000`)                                                                               |
+| `MEDIA_STORAGE`               | Yes in production       | `supabase` (staging/production) or `local` (development default)                                                                           |
+| `SUPABASE_URL`                | With `supabase` storage | Supabase project URL, e.g. `https://<ref>.supabase.co`                                                                                     |
+| `SUPABASE_SERVICE_ROLE_KEY`   | With `supabase` storage | Service role key used only by the server to upload and delete photos                                                                       |
+| `MEDIA_BUCKET`                | No                      | Public-read Supabase Storage bucket for card photos (default `media`)                                                                      |
+| `MEDIA_LOCAL_DIR`             | No                      | Folder for `local` storage (default `apps/web/.media`, git-ignored)                                                                        |
+| `CONTENT_PIPELINE_SECRET`     | For AI drafts           | Shared secret the AI content pipeline sends to `POST /api/v1/internal/ai-drafts` and `POST /api/v1/internal/pipeline/run`                  |
+| `CONTENT_PIPELINE_SOURCES`    | For pipeline runs       | Comma-separated source ids: `rss` (approved publishers' business feeds) or `stub`. Empty: `rss` in production, `stub` elsewhere (ADR 0009) |
+| `CONTENT_PIPELINE_DRAFTER`    | For pipeline runs       | `claude` or `stub`. Empty: `claude` when `ANTHROPIC_API_KEY` is set, else `stub`. Stubs are refused in production                          |
+| `CONTENT_PIPELINE_RSS_FEEDS`  | Optional                | `Publisher\|https://feed, …` replacing the default feeds (MyJoyOnline, Citi Newsroom, B&FT business feeds)                                 |
+| `ANTHROPIC_API_KEY`           | Production pipeline     | Anthropic API key for the Claude drafter. Server-only secret                                                                               |
+| `CONTENT_PIPELINE_MODEL`      | Optional                | Claude model id. Default `claude-opus-5-5`                                                                                                 |
+| `SANKOFA_CMS_URL`             | Scheduler service only  | Deployed CMS URL the cron script calls (`content:run-pipeline`)                                                                            |
+| `CONTENT_PIPELINE_MAX_DRAFTS` | Scheduler service only  | Cards per run, 1–10 (default 5)                                                                                                            |
+| `NOTION_TOKEN`                | Legend Story importer   | Notion internal integration secret with access to the Video Queue database (script only, never the app)                                    |
+| `NOTION_VIDEO_QUEUE_ID`       | Legend Story importer   | Notion data source id of the Video Queue                                                                                                   |
+| `SANKOFA_CMS_URL`             | No                      | CMS the importer posts to (default `http://localhost:3000`)                                                                                |
+| `DEV_AUTH_ENABLED`            | Local only              | `true` lets `Bearer dev:<email>` sign in without Firebase. Refused when `NODE_ENV=production`; never set it on staging or production       |
 
 ### Public Web (`apps/web` — safe for browser)
 
@@ -111,6 +116,8 @@ Copy `.env.example` from the repository root and configure the required values f
    `CONTENT_PIPELINE_DRAFTER=stub`, then
    `curl -X POST localhost:3000/api/v1/internal/pipeline/run -H "Authorization: Bearer $CONTENT_PIPELINE_SECRET" -d '{"maxDrafts":3}'`.
    "[Test]" drafts appear in the AI drafts inbox. Add `"dryRun":true` to see the report without saving.
+   For real drafts, set `CONTENT_PIPELINE_SOURCES=rss` and `ANTHROPIC_API_KEY` (the drafter then
+   defaults to `claude`), or run `pnpm --filter @sankofa/web content:run-pipeline -- --dry-run`.
 5. To load finished Legend Story videos from the n8n pipeline, set `NOTION_TOKEN` and
    `NOTION_VIDEO_QUEUE_ID`, keep the CMS running, then run
    `pnpm --filter @sankofa/web content:import-legend-stories` (add `-- --dry-run` to preview).
