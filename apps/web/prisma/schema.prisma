@@ -217,6 +217,8 @@ model ContentCard {
   /// Model and prompt version that produced an AI draft (content-pipeline rule).
   aiModel          String?       @map("ai_model")
   aiPromptVersion  String?       @map("ai_prompt_version")
+  /// Id of the item in the sender's system (e.g. a Notion page id), so re-sending a draft never duplicates it.
+  externalId       String?       @unique @map("external_id")
   /// Latest editor note when changes are requested or a draft is rejected.
   reviewNote       String?       @map("review_note")
   imageId          String?       @map("image_id") @db.Uuid

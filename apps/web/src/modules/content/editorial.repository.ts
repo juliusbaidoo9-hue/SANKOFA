@@ -69,6 +69,10 @@ export type CardWriteData = Omit<
   "id" | "questions" | "claims" | "interactions" | "createdAt" | "updatedAt"
 >;
 
+export function findCardByExternalId(db: DbClient, externalId: string) {
+  return db.contentCard.findUnique({ where: { externalId }, select: { id: true, status: true } });
+}
+
 export function createCardRow(db: DbClient, data: CardWriteData) {
   return db.contentCard.create({ data, select: { id: true } });
 }
