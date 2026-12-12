@@ -15,7 +15,8 @@
     "prisma:migrate:dev": "prisma migrate dev",
     "prisma:migrate:deploy": "prisma migrate deploy",
     "prisma:seed": "prisma db seed",
-    "admin:grant-role": "node prisma/grant-role.ts"
+    "admin:grant-role": "node prisma/grant-role.ts",
+    "content:import-legend-stories": "node scripts/import-legend-stories.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.6.0",

@@ -137,6 +137,23 @@ suite("editorial workflow (integration)", () => {
     expect(after.cards.map((c) => c.id)).toContain(card.id);
   });
 
+  it("returns the existing card when an AI draft with the same externalId is sent again", async () => {
+    const draft = {
+      type: "STORY_TRAILER",
+      title: "Integration legend story",
+      body: { hook: "A hook.", text: "A short story.", mediaUrl: "https://example.com/v.mp4" },
+      worlds: ["BUSINESS"],
+      ai: { model: "n8n-video-pipeline", promptVersion: "legend-story-v1" },
+      externalId: `notion:${tag}`,
+    };
+    const first = await ingestAiDraft(draft, db);
+    createdCardIds.push(first.id);
+    expect(first).toMatchObject({ status: "DRAFT", duplicate: false });
+    const again = await ingestAiDraft({ ...draft, title: "Changed title" }, db);
+    expect(again).toEqual({ id: first.id, status: "DRAFT", duplicate: true });
+    expect(await db.contentCard.count({ where: { externalId: `notion:${tag}` } })).toBe(1);
+  });
+
   it("holds an AI draft in the inbox until its facts are checked and an editor approves", async () => {
     const { id } = await ingestAiDraft(
       {

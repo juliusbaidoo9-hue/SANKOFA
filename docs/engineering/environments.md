@@ -64,6 +64,9 @@ Copy `.env.example` from the repository root and configure the required values f
 | `CONTENT_PIPELINE_SECRET`   | For AI drafts           | Shared secret the AI content pipeline sends to `POST /api/v1/internal/ai-drafts` and `POST /api/v1/internal/pipeline/run`            |
 | `CONTENT_PIPELINE_SOURCES`  | For pipeline runs       | Comma-separated source ids. Only `stub` exists today (refused in production)                                                         |
 | `CONTENT_PIPELINE_DRAFTER`  | For pipeline runs       | Drafter id. Only `stub` exists today (refused in production)                                                                         |
+| `NOTION_TOKEN`              | Legend Story importer   | Notion internal integration secret with access to the Video Queue database (script only, never the app)                              |
+| `NOTION_VIDEO_QUEUE_ID`     | Legend Story importer   | Notion data source id of the Video Queue                                                                                             |
+| `SANKOFA_CMS_URL`           | No                      | CMS the importer posts to (default `http://localhost:3000`)                                                                          |
 | `DEV_AUTH_ENABLED`          | Local only              | `true` lets `Bearer dev:<email>` sign in without Firebase. Refused when `NODE_ENV=production`; never set it on staging or production |
 
 ### Public Web (`apps/web` — safe for browser)
@@ -108,3 +111,7 @@ Copy `.env.example` from the repository root and configure the required values f
    `CONTENT_PIPELINE_DRAFTER=stub`, then
    `curl -X POST localhost:3000/api/v1/internal/pipeline/run -H "Authorization: Bearer $CONTENT_PIPELINE_SECRET" -d '{"maxDrafts":3}'`.
    "[Test]" drafts appear in the AI drafts inbox. Add `"dryRun":true` to see the report without saving.
+5. To load finished Legend Story videos from the n8n pipeline, set `NOTION_TOKEN` and
+   `NOTION_VIDEO_QUEUE_ID`, keep the CMS running, then run
+   `pnpm --filter @sankofa/web content:import-legend-stories` (add `-- --dry-run` to preview).
+   See ADR 0008.

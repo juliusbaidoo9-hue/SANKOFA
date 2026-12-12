@@ -114,6 +114,11 @@ export const AiDraftInputSchema = z
         promptVersion: z.string().trim().min(1).max(60),
       })
       .strict(),
+    /**
+     * Stable id of the item in the sender's system (e.g. a Notion page id).
+     * Sending the same externalId again returns the existing card instead of a duplicate.
+     */
+    externalId: z.string().trim().min(1).max(120).optional(),
   })
   .strict()
   .superRefine(refineBody);
@@ -313,5 +318,10 @@ export type AdminMe = z.infer<typeof AdminMeSchema>;
 export const AdminMeResponseSchema = createApiSuccessSchema(AdminMeSchema);
 
 export const AiDraftCreatedResponseSchema = createApiSuccessSchema(
-  z.object({ id: z.string().uuid(), status: ContentStatusSchema }),
+  z.object({
+    id: z.string().uuid(),
+    status: ContentStatusSchema,
+    /** True when a card with the same externalId already existed; nothing new was saved. */
+    duplicate: z.boolean(),
+  }),
 );

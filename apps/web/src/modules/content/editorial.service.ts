@@ -38,6 +38,7 @@ import {
 } from "./editorial.domain";
 import {
   createCardRow,
+  findCardByExternalId,
   findActorEmail,
   findClaim,
   findEditorCard,
@@ -410,9 +411,13 @@ export async function setClaimVerdict(
 export async function ingestAiDraft(
   rawInput: unknown,
   db: Db = prisma,
-): Promise<{ id: string; status: ContentStatus }> {
+): Promise<{ id: string; status: ContentStatus; duplicate: boolean }> {
   const input = parseSchema(AiDraftInputSchema, rawInput);
   return db.$transaction(async (tx) => {
+    if (input.externalId) {
+      const existing = await findCardByExternalId(tx, input.externalId);
+      if (existing) return { id: existing.id, status: existing.status, duplicate: true };
+    }
     await assertImageExists(tx, input.imageId);
     const { id } = await createCardRow(tx, {
       ...cardColumns(input),
@@ -420,6 +425,7 @@ export async function ingestAiDraft(
       origin: "AI",
       aiModel: input.ai.model,
       aiPromptVersion: input.ai.promptVersion,
+      externalId: input.externalId ?? null,
     });
     await syncQuestions(tx, id, input.questions);
     await syncClaims(tx, id, input.claims);
@@ -429,10 +435,14 @@ export async function ingestAiDraft(
         entityType: "content_card",
         entityId: id,
         toStatus: "DRAFT",
-        metadata: { model: input.ai.model, promptVersion: input.ai.promptVersion },
+        metadata: {
+          model: input.ai.model,
+          promptVersion: input.ai.promptVersion,
+          externalId: input.externalId ?? null,
+        },
       },
     });
-    return { id, status: "DRAFT" as const };
+    return { id, status: "DRAFT" as const, duplicate: false };
   });
 }
 
