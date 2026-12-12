@@ -41,6 +41,13 @@ export function FeedScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [milestone, setMilestone] = useState<Milestone | null>(null);
+  /** Shown until the learner swipes once, so new users learn the gesture. */
+  const [showSwipeHint, setShowSwipeHint] = useState(true);
+  useEffect(() => {
+    if (status !== "ready") return;
+    const timer = setTimeout(() => setShowSwipeHint(false), 5000);
+    return () => clearTimeout(timer);
+  }, [status]);
   const loadingMore = useRef(false);
   const caughtUpShown = useRef(false);
 
@@ -172,8 +179,13 @@ export function FeedScreen() {
             data={items}
             keyExtractor={(item, i) => (item.kind === "card" ? item.card.id : `caught-up-${i}`)}
             pagingEnabled
+            // One card per swipe, like a short-video feed.
+            snapToInterval={height}
+            snapToAlignment="start"
+            disableIntervalMomentum
             showsVerticalScrollIndicator={false}
             decelerationRate="fast"
+            onScrollBeginDrag={() => setShowSwipeHint(false)}
             getItemLayout={(_, index) => ({ length: height, offset: height * index, index })}
             initialNumToRender={2}
             windowSize={5}
@@ -207,6 +219,11 @@ export function FeedScreen() {
               )
             }
           />
+        )}
+        {status === "ready" && showSwipeHint && items.length > 1 && (
+          <View style={styles.hint} pointerEvents="none">
+            <Text style={styles.hintText}>↑ Swipe up for the next card</Text>
+          </View>
         )}
         <RewardToast message={toast} onHide={hideToast} />
         <ShareMilestoneSheet milestone={milestone} onClose={() => setMilestone(null)} />
@@ -244,6 +261,16 @@ const makeStyles = (c: Palette) =>
       lineHeight: 23,
     },
     loadingText: { marginTop: t.spacing.md },
+    hint: {
+      position: "absolute",
+      bottom: t.spacing.xs,
+      alignSelf: "center",
+      backgroundColor: "rgba(11, 31, 58, 0.85)",
+      borderRadius: 16,
+      paddingHorizontal: t.spacing.sm,
+      paddingVertical: 6,
+    },
+    hintText: { fontFamily: t.fonts.label, color: t.colors.white, fontSize: 13 },
     caughtUpEyebrow: {
       fontFamily: t.fonts.label,
       color: t.colors.mint,

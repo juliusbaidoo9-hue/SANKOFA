@@ -21,6 +21,9 @@ import { CardPhoto } from "./CardPhoto";
 import { QuizBlock } from "./QuizBlock";
 import { ReportSheet } from "./ReportSheet";
 
+/** Width kept clear on the right of every card for the Like / Save / Share rail. */
+const RAIL_WIDTH = 72;
+
 export interface CardViewProps {
   card: FeedCard;
   height: number;
@@ -124,6 +127,14 @@ export function CardView(props: CardViewProps) {
           onReward={props.onReward}
         />
 
+        {completed && (
+          <Text
+            style={[styles.done, dark && { color: t.colors.mint }]}
+            accessibilityLabel="Card done"
+          >
+            ✓ Done
+          </Text>
+        )}
         <ErrorText message={error} onDark={dark} />
 
         {card.source && (
@@ -146,28 +157,22 @@ export function CardView(props: CardViewProps) {
         )}
       </ScrollView>
 
-      <View style={[styles.actions, dark && styles.actionsDark]}>
-        <Action
+      <View style={styles.rail} pointerEvents="box-none">
+        <RailButton
+          glyph={liked ? "♥" : "♡"}
           label={liked ? "Liked" : "Like"}
           active={liked}
           dark={dark}
           onPress={() => void toggle("liked")}
         />
-        <Action
+        <RailButton
+          glyph={saved ? "★" : "☆"}
           label={saved ? "Saved" : "Save"}
           active={saved}
           dark={dark}
           onPress={() => void toggle("saved")}
         />
-        <Action label="Share" active={false} dark={dark} onPress={share} />
-        {completed && (
-          <Text
-            style={[styles.done, dark && { color: t.colors.mint }]}
-            accessibilityLabel="Card done"
-          >
-            ✓ Done
-          </Text>
-        )}
+        <RailButton glyph="↗" label="Share" active={false} dark={dark} onPress={share} />
       </View>
       <ReportSheet
         cardId={card.id}
@@ -179,29 +184,45 @@ export function CardView(props: CardViewProps) {
   );
 }
 
-/** Like / Save / Share pill. Active pills fill Coral with a Navy label (brand rule). */
-function Action(props: { label: string; active: boolean; dark: boolean; onPress: () => void }) {
+/**
+ * TikTok-style side rail button: a round target with a glyph and a small label
+ * under it. On, it fills Coral with a Navy glyph (brand rule for Coral fills).
+ */
+function RailButton(props: {
+  glyph: string;
+  label: string;
+  active: boolean;
+  dark: boolean;
+  onPress: () => void;
+}) {
   const styles = useThemedStyles(makeStyles);
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={props.label}
       accessibilityState={{ selected: props.active }}
       onPress={props.onPress}
-      hitSlop={4}
-      style={({ pressed }) => [
-        styles.action,
-        props.dark && styles.actionDark,
-        props.active && styles.actionActive,
-        pressed && { opacity: 0.7 },
-      ]}
+      hitSlop={6}
+      style={({ pressed }) => [styles.railItem, pressed && { opacity: 0.7 }]}
     >
-      <Text
+      <View
         style={[
-          styles.actionText,
-          props.dark && { color: t.colors.offWhite },
-          props.active && { color: t.colors.navy },
+          styles.railCircle,
+          props.dark && styles.railCircleDark,
+          props.active && styles.railCircleActive,
         ]}
       >
+        <Text
+          style={[
+            styles.railGlyph,
+            props.dark && { color: t.colors.white },
+            props.active && { color: t.colors.navy },
+          ]}
+        >
+          {props.glyph}
+        </Text>
+      </View>
+      <Text style={[styles.railLabel, props.dark && { color: t.colors.offWhite }]}>
         {props.label}
       </Text>
     </Pressable>
@@ -319,7 +340,7 @@ function SkillBite(props: {
 }) {
   const styles = useThemedStyles(makeStyles);
   const { width } = useWindowDimensions();
-  const slideWidth = width - t.spacing.lg * 2;
+  const slideWidth = width - t.spacing.lg * 2 - RAIL_WIDTH;
   const [index, setIndex] = useState(0);
   const list = React.useRef<FlatList<(typeof props.card.body.slides)[number]>>(null);
   const slides = props.card.body.slides;
@@ -433,7 +454,9 @@ const makeStyles = (c: Palette) =>
     dark: { backgroundColor: t.colors.navy },
     scroll: {
       paddingTop: t.spacing.xl,
-      paddingBottom: t.spacing.lg,
+      // Leave room for the side rail so text never runs under it.
+      paddingRight: RAIL_WIDTH,
+      paddingBottom: t.spacing.xl,
       flexGrow: 1,
       justifyContent: "center",
     },
@@ -513,32 +536,33 @@ const makeStyles = (c: Palette) =>
       lineHeight: 19,
     },
     metaDark: { color: t.colors.mutedOnNavy },
-    actions: {
-      flexDirection: "row",
+    rail: {
+      position: "absolute",
+      right: t.spacing.sm,
+      bottom: t.spacing.lg,
+      width: RAIL_WIDTH - t.spacing.xs,
       alignItems: "center",
-      gap: t.spacing.xs,
-      paddingVertical: t.spacing.sm,
-      borderTopWidth: StyleSheet.hairlineWidth,
-      borderTopColor: c.border,
+      gap: t.spacing.md,
     },
-    actionsDark: { borderTopColor: "#2E4468" },
-    action: {
-      minHeight: 44,
-      minWidth: 72,
-      paddingHorizontal: t.spacing.md,
-      borderRadius: 22,
-      borderWidth: 1.5,
-      borderColor: c.border,
+    railItem: { alignItems: "center", minWidth: 48 },
+    railCircle: {
+      width: 48,
+      height: 48,
+      borderRadius: 24,
       alignItems: "center",
       justifyContent: "center",
+      backgroundColor: c.surface,
+      borderWidth: 1.5,
+      borderColor: c.border,
     },
-    actionDark: { borderColor: "#3A5480" },
-    actionActive: { backgroundColor: t.colors.coral, borderColor: t.colors.coral },
-    actionText: { fontFamily: t.fonts.label, fontSize: 15, color: c.text },
+    railCircleDark: { backgroundColor: "#16325C", borderColor: "#2E4468" },
+    railCircleActive: { backgroundColor: t.colors.coral, borderColor: t.colors.coral },
+    railGlyph: { fontSize: 22, color: c.text, lineHeight: 26 },
+    railLabel: { fontFamily: t.fonts.label, fontSize: 12, color: c.text, marginTop: 4 },
     done: {
       fontFamily: t.fonts.label,
-      marginLeft: "auto",
       fontSize: 14,
       color: c.successText,
+      marginTop: t.spacing.md,
     },
   });
