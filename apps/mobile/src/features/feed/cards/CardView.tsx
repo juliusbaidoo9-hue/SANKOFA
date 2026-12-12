@@ -20,6 +20,7 @@ import { cardCache } from "../../../services/offline/storage";
 import { CardPhoto } from "./CardPhoto";
 import { QuizBlock } from "./QuizBlock";
 import { ReportSheet } from "./ReportSheet";
+import { StoryVideo } from "./StoryVideo";
 
 /** Width kept clear on the right of every card for the Like / Save / Share rail. */
 const RAIL_WIDTH = 72;
@@ -31,6 +32,8 @@ export interface CardViewProps {
   guest?: { onSignUp: () => void };
   onReward?: (reward: Reward) => void;
   onCompleted?: (cardId: string) => void;
+  /** True while this card fills the screen in the main feed (drives video autoplay). */
+  active?: boolean;
 }
 
 /**
@@ -125,6 +128,7 @@ export function CardView(props: CardViewProps) {
           onComplete={complete}
           guest={props.guest}
           onReward={props.onReward}
+          active={props.active}
         />
 
         {completed && (
@@ -237,6 +241,7 @@ function CardBody(props: {
   onComplete: (choiceIndex?: number) => Promise<void> | void;
   guest?: { onSignUp: () => void };
   onReward?: (reward: Reward) => void;
+  active?: boolean;
 }) {
   const styles = useThemedStyles(makeStyles);
   const { card, dark, completed, busy } = props;
@@ -278,6 +283,9 @@ function CardBody(props: {
     case "STORY_TRAILER":
       return (
         <View>
+          {card.body.mediaUrl ? (
+            <StoryVideo url={card.body.mediaUrl} title={card.title} active={props.active} />
+          ) : null}
           <Text style={[styles.headline, { color: t.colors.white }]}>{card.body.hook}</Text>
           <Text style={textStyle}>{card.body.text}</Text>
           {quiz}

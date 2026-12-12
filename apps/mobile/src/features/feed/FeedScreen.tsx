@@ -7,6 +7,7 @@ import {
   Text,
   View,
   type LayoutChangeEvent,
+  type FlatListProps,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { FeedCard, FeedPage, Reward } from "@sankofa/contracts";
@@ -22,6 +23,9 @@ import { RewardToast } from "./RewardToast";
 import { cardCache } from "../../services/offline/storage";
 import { milestoneForReward, type Milestone } from "../share/milestone";
 import { ShareMilestoneSheet } from "../share/ShareMilestoneSheet";
+
+/** A card counts as on screen once 80% of it shows (one card per swipe). */
+const VIEWABILITY = { itemVisiblePercentThreshold: 80 };
 
 type FeedItem = { kind: "card"; card: FeedCard } | { kind: "caughtUp" };
 
@@ -43,6 +47,14 @@ export function FeedScreen() {
   const [milestone, setMilestone] = useState<Milestone | null>(null);
   /** Shown until the learner swipes once, so new users learn the gesture. */
   const [showSwipeHint, setShowSwipeHint] = useState(true);
+  /** Index of the card filling the screen; only its Story video plays. */
+  const [activeIndex, setActiveIndex] = useState(0);
+  const onViewableItemsChanged = useRef<FlatListProps<FeedItem>["onViewableItemsChanged"]>(
+    ({ viewableItems }) => {
+      const first = viewableItems[0];
+      if (first?.index != null) setActiveIndex(first.index);
+    },
+  ).current;
   useEffect(() => {
     if (status !== "ready") return;
     const timer = setTimeout(() => setShowSwipeHint(false), 5000);
@@ -186,6 +198,9 @@ export function FeedScreen() {
             showsVerticalScrollIndicator={false}
             decelerationRate="fast"
             onScrollBeginDrag={() => setShowSwipeHint(false)}
+            onViewableItemsChanged={onViewableItemsChanged}
+            extraData={activeIndex}
+            viewabilityConfig={VIEWABILITY}
             getItemLayout={(_, index) => ({ length: height, offset: height * index, index })}
             initialNumToRender={2}
             windowSize={5}
@@ -205,9 +220,14 @@ export function FeedScreen() {
                 <Text style={styles.message}>Pull down to check for new lessons.</Text>
               </View>
             }
-            renderItem={({ item }) =>
+            renderItem={({ item, index }) =>
               item.kind === "card" ? (
-                <CardView card={item.card} height={height} onReward={onReward} />
+                <CardView
+                  card={item.card}
+                  height={height}
+                  onReward={onReward}
+                  active={index === activeIndex}
+                />
               ) : (
                 <View style={[styles.center, { height }]}>
                   <Text style={styles.caughtUpEyebrow}>✓ TODAY'S CARDS DONE</Text>
