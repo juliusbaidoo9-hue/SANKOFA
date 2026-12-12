@@ -8,7 +8,7 @@ import {
   Text,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { ErrorText, Field, PrimaryButton } from "../../components/ui";
+import { ErrorText, Field, PrimaryButton, TextButton } from "../../components/ui";
 import { isFirebaseConfigured } from "../../config/env";
 import {
   describeAuthError,
@@ -25,9 +25,9 @@ import { useThemedStyles, type Palette } from "../../theme/theme";
  * they plug into services/auth/firebase.ts without changing this flow.
  * On success, SessionProvider picks up the Firebase user and calls POST /auth/session.
  */
-export function AuthScreen(props: { onBack: () => void }) {
+export function AuthScreen(props: { onBack: () => void; initialMode?: "signUp" | "signIn" }) {
   const styles = useThemedStyles(makeStyles);
-  const [mode, setMode] = useState<"signUp" | "signIn">("signUp");
+  const [mode, setMode] = useState<"signUp" | "signIn">(props.initialMode ?? "signUp");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -65,9 +65,7 @@ export function AuthScreen(props: { onBack: () => void }) {
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-          <Pressable accessibilityRole="button" onPress={props.onBack} style={styles.back}>
-            <Text style={styles.backText}>Back</Text>
-          </Pressable>
+          <TextButton label="Back" onPress={props.onBack} />
           <Text style={styles.title}>
             {mode === "signUp" ? "Create your account" : "Welcome back"}
           </Text>
@@ -79,7 +77,8 @@ export function AuthScreen(props: { onBack: () => void }) {
 
           {!configured && (
             <Text style={styles.warn}>
-              Sign-in isn't set up in this build yet. Add the Firebase EXPO_PUBLIC_* values to .env.
+              Sign-up isn't open in this test version of Sankofa yet. Tap Back and choose "Look
+              around first" to try some lessons.
             </Text>
           )}
 
@@ -116,6 +115,7 @@ export function AuthScreen(props: { onBack: () => void }) {
             onPress={() => {
               setMode(mode === "signUp" ? "signIn" : "signUp");
               setError(null);
+              setNotice(null);
             }}
             style={styles.link}
           >
@@ -140,8 +140,6 @@ const makeStyles = (c: Palette) =>
   StyleSheet.create({
     root: { flex: 1, backgroundColor: c.bg },
     content: { padding: t.spacing.lg },
-    back: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
-    backText: { fontFamily: t.fonts.label, color: c.text, fontSize: 16 },
     title: {
       fontFamily: t.fonts.headline,
       fontSize: t.typography.h1,

@@ -149,10 +149,16 @@ export function FeedScreen() {
       )}
       <View style={styles.feed} onLayout={onLayout}>
         {status === "loading" && (
-          <ActivityIndicator style={styles.center} color={t.colors.offWhite} />
+          <View style={styles.center} accessibilityLiveRegion="polite">
+            <ActivityIndicator color={t.colors.offWhite} size="large" />
+            <Text style={[styles.message, styles.loadingText]}>Loading your feed…</Text>
+          </View>
         )}
         {status === "error" && (
           <View style={styles.center}>
+            <Text style={styles.caughtUpTitle} accessibilityRole="header">
+              Your feed didn't load
+            </Text>
             <Text style={styles.message}>{error}</Text>
             <PrimaryButton
               label="Try again"
@@ -183,7 +189,8 @@ export function FeedScreen() {
             }
             ListEmptyComponent={
               <View style={[styles.center, { height }]}>
-                <Text style={styles.message}>New cards are on the way. Pull down to refresh.</Text>
+                <Text style={styles.caughtUpTitle}>Fresh cards are on the way</Text>
+                <Text style={styles.message}>Pull down to check for new lessons.</Text>
               </View>
             }
             renderItem={({ item }) =>
@@ -191,6 +198,7 @@ export function FeedScreen() {
                 <CardView card={item.card} height={height} onReward={onReward} />
               ) : (
                 <View style={[styles.center, { height }]}>
+                  <Text style={styles.caughtUpEyebrow}>✓ TODAY'S CARDS DONE</Text>
                   <Text style={styles.caughtUpTitle}>You're all caught up</Text>
                   <Text style={styles.message}>
                     Keep swiping for favourites worth a second look.
@@ -235,10 +243,19 @@ const makeStyles = (c: Palette) =>
       textAlign: "center",
       lineHeight: 23,
     },
+    loadingText: { marginTop: t.spacing.md },
+    caughtUpEyebrow: {
+      fontFamily: t.fonts.label,
+      color: t.colors.mint,
+      fontSize: 12,
+      letterSpacing: 1.2,
+      marginBottom: t.spacing.xs,
+    },
     caughtUpTitle: {
       fontFamily: t.fonts.title,
       color: t.colors.white,
       fontSize: t.typography.h2,
+      textAlign: "center",
       marginBottom: t.spacing.xs,
     },
   });

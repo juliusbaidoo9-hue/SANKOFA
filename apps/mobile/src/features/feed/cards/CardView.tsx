@@ -14,21 +14,12 @@ import { Choice, ErrorText, PrimaryButton } from "../../../components/ui";
 import { sankofaTheme as t } from "../../../theme/tokens";
 import { useThemedStyles, type Palette } from "../../../theme/theme";
 import { sankofaApi } from "../../../services/api/sankofa";
-import { shareText } from "../../format";
+import { CARD_TYPE_NAMES, shareText } from "../../format";
 import { useSession } from "../../../app/session";
 import { cardCache } from "../../../services/offline/storage";
 import { CardPhoto } from "./CardPhoto";
 import { QuizBlock } from "./QuizBlock";
 import { ReportSheet } from "./ReportSheet";
-
-const TYPE_LABEL: Record<FeedCard["type"], string> = {
-  DAILY_PULSE: "DAILY PULSE",
-  SKILL_BITE: "SKILL BITE",
-  FRAMEWORK: "FRAMEWORK",
-  QUIZ: "QUIZ",
-  DILEMMA: "WHAT WOULD YOU DO?",
-  STORY_TRAILER: "STORY",
-};
 
 export interface CardViewProps {
   card: FeedCard;
@@ -115,7 +106,7 @@ export function CardView(props: CardViewProps) {
         nestedScrollEnabled
       >
         <Text style={[styles.eyebrow, dark && { color: t.colors.coral }]}>
-          {TYPE_LABEL[card.type]}
+          {CARD_TYPE_NAMES[card.type].toUpperCase()}
         </Text>
         <Text style={[styles.title, dark && { color: t.colors.white }]} accessibilityRole="header">
           {card.title}
@@ -133,7 +124,7 @@ export function CardView(props: CardViewProps) {
           onReward={props.onReward}
         />
 
-        <ErrorText message={error} />
+        <ErrorText message={error} onDark={dark} />
 
         {card.source && (
           <Text style={[styles.meta, dark && styles.metaDark]}>Source: {card.source.name}</Text>
@@ -155,7 +146,7 @@ export function CardView(props: CardViewProps) {
         )}
       </ScrollView>
 
-      <View style={styles.actions}>
+      <View style={[styles.actions, dark && styles.actionsDark]}>
         <Action
           label={liked ? "Liked" : "Like"}
           active={liked}
@@ -169,7 +160,14 @@ export function CardView(props: CardViewProps) {
           onPress={() => void toggle("saved")}
         />
         <Action label="Share" active={false} dark={dark} onPress={share} />
-        {completed && <Text style={[styles.done, dark && { color: t.colors.mint }]}>Done</Text>}
+        {completed && (
+          <Text
+            style={[styles.done, dark && { color: t.colors.mint }]}
+            accessibilityLabel="Card done"
+          >
+            ✓ Done
+          </Text>
+        )}
       </View>
       <ReportSheet
         cardId={card.id}
@@ -181,6 +179,7 @@ export function CardView(props: CardViewProps) {
   );
 }
 
+/** Like / Save / Share pill. Active pills fill Coral with a Navy label (brand rule). */
 function Action(props: { label: string; active: boolean; dark: boolean; onPress: () => void }) {
   const styles = useThemedStyles(makeStyles);
   return (
@@ -188,13 +187,19 @@ function Action(props: { label: string; active: boolean; dark: boolean; onPress:
       accessibilityRole="button"
       accessibilityState={{ selected: props.active }}
       onPress={props.onPress}
-      style={({ pressed }) => [styles.action, pressed && { opacity: 0.7 }]}
+      hitSlop={4}
+      style={({ pressed }) => [
+        styles.action,
+        props.dark && styles.actionDark,
+        props.active && styles.actionActive,
+        pressed && { opacity: 0.7 },
+      ]}
     >
       <Text
         style={[
           styles.actionText,
           props.dark && { color: t.colors.offWhite },
-          props.active && { color: props.dark ? t.colors.coral : t.colors.coralText },
+          props.active && { color: t.colors.navy },
         ]}
       >
         {props.label}
@@ -512,11 +517,23 @@ const makeStyles = (c: Palette) =>
       flexDirection: "row",
       alignItems: "center",
       gap: t.spacing.xs,
-      paddingVertical: t.spacing.xs,
+      paddingVertical: t.spacing.sm,
       borderTopWidth: StyleSheet.hairlineWidth,
-      borderTopColor: "#C9C9C4",
+      borderTopColor: c.border,
     },
-    action: { minHeight: 44, minWidth: 64, justifyContent: "center" },
+    actionsDark: { borderTopColor: "#2E4468" },
+    action: {
+      minHeight: 44,
+      minWidth: 72,
+      paddingHorizontal: t.spacing.md,
+      borderRadius: 22,
+      borderWidth: 1.5,
+      borderColor: c.border,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    actionDark: { borderColor: "#3A5480" },
+    actionActive: { backgroundColor: t.colors.coral, borderColor: t.colors.coral },
     actionText: { fontFamily: t.fonts.label, fontSize: 15, color: c.text },
     done: {
       fontFamily: t.fonts.label,

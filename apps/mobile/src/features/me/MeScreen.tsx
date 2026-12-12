@@ -2,12 +2,12 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { Badge, FeedCard } from "@sankofa/contracts";
-import { PrimaryButton, ProgressBar } from "../../components/ui";
+import { PrimaryButton, ProgressBar, TextButton } from "../../components/ui";
 import { useMe, useSession } from "../../app/session";
 import { sankofaApi } from "../../services/api/sankofa";
 import { sankofaTheme as t } from "../../theme/tokens";
 import { useThemedStyles, type Palette } from "../../theme/theme";
-import { LEVEL_NAMES, streakLabel } from "../format";
+import { CARD_TYPE_NAMES, LEVEL_NAMES, streakLabel } from "../format";
 import { SettingsScreen } from "../settings/SettingsScreen";
 import { cardCache } from "../../services/offline/storage";
 import { SavedCardsViewer } from "./SavedCardsViewer";
@@ -19,7 +19,7 @@ import { ShareMilestoneSheet } from "../share/ShareMilestoneSheet";
 export function MeScreen() {
   const styles = useThemedStyles(makeStyles);
   const me = useMe();
-  const { refresh, signOut } = useSession();
+  const { refresh } = useSession();
   const [saved, setSaved] = useState<FeedCard[] | null>(null);
   const [badges, setBadges] = useState<Badge[] | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -80,6 +80,9 @@ export function MeScreen() {
           <RefreshControl refreshing={refreshing} onRefresh={() => void onRefresh()} />
         }
       >
+        <View style={styles.topBar}>
+          <TextButton label="Settings" align="right" onPress={() => setShowSettings(true)} />
+        </View>
         <View style={styles.avatar} accessibilityElementsHidden>
           <Text style={styles.avatarText}>
             {(me.profile.firstName ?? "S").slice(0, 1).toUpperCase()}
@@ -134,9 +137,14 @@ export function MeScreen() {
         ) : null}
 
         <Text style={styles.section}>Saved</Text>
-        {saved === null && <Text style={styles.small}>Loading…</Text>}
+        {saved === null && <Text style={styles.small}>Loading your saved cards…</Text>}
         {saved?.length === 0 && (
-          <Text style={styles.small}>Tap Save on any card to keep it here.</Text>
+          <View style={styles.empty}>
+            <Text style={styles.emptyTitle}>Nothing saved yet</Text>
+            <Text style={styles.small}>
+              Tap Save on any card in your feed to keep it here. Saved cards work offline too.
+            </Text>
+          </View>
         )}
         {offline && saved && saved.length > 0 && (
           <Text style={styles.small}>
@@ -150,27 +158,20 @@ export function MeScreen() {
             onPress={() => setOpenIndex(i)}
             style={({ pressed }) => [styles.savedRow, pressed && { opacity: 0.7 }]}
           >
-            <Text style={styles.savedTitle}>{c.title}</Text>
-            <Text style={styles.small}>{c.type.replaceAll("_", " ").toLowerCase()}</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.savedTitle}>{c.title}</Text>
+              <Text style={styles.small}>{CARD_TYPE_NAMES[c.type]}</Text>
+            </View>
+            <Text style={styles.chevron} accessibilityElementsHidden>
+              ›
+            </Text>
           </Pressable>
         ))}
 
         <PrimaryButton
           label="Share my progress"
           onPress={() => setSharing(progressMilestone(g))}
-          style={styles.signOut}
-        />
-        <PrimaryButton
-          label="Settings"
-          variant="navy"
-          onPress={() => setShowSettings(true)}
-          style={{ marginTop: t.spacing.sm }}
-        />
-        <PrimaryButton
-          label="Sign out"
-          variant="ghost"
-          onPress={() => void signOut()}
-          style={{ marginTop: t.spacing.sm }}
+          style={styles.shareButton}
         />
       </ScrollView>
       <ShareMilestoneSheet milestone={sharing} onClose={() => setSharing(null)} />
@@ -223,11 +224,24 @@ const makeStyles = (c: Palette) =>
       marginTop: t.spacing.lg,
       marginBottom: t.spacing.xs,
     },
+    topBar: { alignItems: "flex-end", marginTop: -t.spacing.sm },
     savedRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: t.spacing.sm,
+      minHeight: 56,
       paddingVertical: t.spacing.sm,
       borderBottomWidth: StyleSheet.hairlineWidth,
-      borderBottomColor: "#C9C9C4",
+      borderBottomColor: c.border,
     },
+    chevron: { fontFamily: t.fonts.title, fontSize: 22, color: c.textMuted },
+    empty: {
+      backgroundColor: c.surface,
+      borderRadius: t.radius.card,
+      padding: t.spacing.md,
+      gap: 4,
+    },
+    emptyTitle: { fontFamily: t.fonts.title, fontSize: 16, color: c.text },
     savedTitle: { fontFamily: t.fonts.label, fontSize: 16, color: c.text },
-    signOut: { marginTop: t.spacing.xl },
+    shareButton: { marginTop: t.spacing.xl },
   });

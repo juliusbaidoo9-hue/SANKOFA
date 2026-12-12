@@ -1,4 +1,14 @@
-import type { LevelTitle, Reward } from "@sankofa/contracts";
+import type { FeedCard, LevelTitle, Reward } from "@sankofa/contracts";
+
+/** Learner-facing names for card types (feed eyebrow, saved list). */
+export const CARD_TYPE_NAMES: Record<FeedCard["type"], string> = {
+  DAILY_PULSE: "Daily pulse",
+  SKILL_BITE: "Skill bite",
+  FRAMEWORK: "Framework",
+  QUIZ: "Quiz",
+  DILEMMA: "What would you do?",
+  STORY_TRAILER: "Story",
+};
 
 export const LEVEL_NAMES: Record<LevelTitle, string> = {
   HUSTLER: "Hustler",

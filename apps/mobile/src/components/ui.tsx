@@ -63,6 +63,8 @@ export function PrimaryButton(props: {
 
 export function Choice(props: {
   label: string;
+  /** Optional second line under the label. */
+  note?: string;
   selected: boolean;
   onPress: () => void;
   tone?: "default" | "correct" | "wrong";
@@ -92,23 +94,111 @@ export function Choice(props: {
       >
         {props.label}
       </Text>
+      {props.note ? (
+        <Text
+          style={[
+            styles.choiceNote,
+            (props.selected || tone !== "default") && { color: t.colors.mutedOnNavy },
+          ]}
+        >
+          {props.note}
+        </Text>
+      ) : null}
     </Pressable>
   );
 }
 
+/** Compact pill for short single-choice answers; lay several out with `ChipRow`. */
+export function Chip(props: { label: string; selected: boolean; onPress: () => void }) {
+  const styles = useThemedStyles(makeStyles);
+  return (
+    <Pressable
+      accessibilityRole="radio"
+      accessibilityState={{ selected: props.selected }}
+      onPress={props.onPress}
+      style={({ pressed }) => [
+        styles.chip,
+        props.selected && styles.choiceSelected,
+        pressed && styles.pressed,
+      ]}
+    >
+      <Text style={[styles.chipText, props.selected && { color: t.colors.white }]}>
+        {props.label}
+      </Text>
+    </Pressable>
+  );
+}
+
+export function ChipRow(props: { children: React.ReactNode; label?: string }) {
+  const styles = useThemedStyles(makeStyles);
+  return (
+    <View style={styles.chipRow} accessibilityRole="radiogroup" accessibilityLabel={props.label}>
+      {props.children}
+    </View>
+  );
+}
+
+/** Text button for headers (Back, Skip, Settings). Keeps the 44pt tap target. */
+export function TextButton(props: {
+  label: string;
+  onPress: () => void;
+  color?: string;
+  align?: "left" | "right" | "center";
+  accessibilityLabel?: string;
+}) {
+  const styles = useThemedStyles(makeStyles);
+  const align = props.align ?? "left";
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={props.accessibilityLabel}
+      onPress={props.onPress}
+      hitSlop={8}
+      style={({ pressed }) => [
+        styles.textButton,
+        {
+          alignItems: align === "left" ? "flex-start" : align === "right" ? "flex-end" : "center",
+        },
+        pressed && { opacity: 0.6 },
+      ]}
+    >
+      <Text style={[styles.textButtonText, props.color ? { color: props.color } : null]}>
+        {props.label}
+      </Text>
+    </Pressable>
+  );
+}
+
+/** Labelled text input. Password fields (`secureTextEntry`) get a Show/Hide toggle. */
 export function Field(props: TextInputProps & { label: string }) {
   const c = usePalette();
   const styles = useThemedStyles(makeStyles);
-  const { label, style, ...rest } = props;
+  const { label, style, secureTextEntry, ...rest } = props;
+  const [hidden, setHidden] = React.useState(true);
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
-      <TextInput
-        placeholderTextColor={c.textMuted}
-        style={[styles.input, style]}
-        accessibilityLabel={label}
-        {...rest}
-      />
+      <View>
+        <TextInput
+          placeholderTextColor={c.textMuted}
+          style={[styles.input, secureTextEntry ? styles.inputWithToggle : null, style]}
+          accessibilityLabel={label}
+          secureTextEntry={secureTextEntry ? hidden : false}
+          {...rest}
+        />
+        {secureTextEntry ? (
+          <View style={styles.inputToggle}>
+            <TextButton
+              label={hidden ? "Show" : "Hide"}
+              accessibilityLabel={
+                hidden ? `Show ${label.toLowerCase()}` : `Hide ${label.toLowerCase()}`
+              }
+              onPress={() => setHidden((h) => !h)}
+              align="right"
+            />
+          </View>
+        ) : null}
+      </View>
     </View>
   );
 }
@@ -151,7 +241,7 @@ export function ToggleRow(props: {
         disabled={props.disabled}
         trackColor={{
           true: t.colors.successGreen,
-          false: c.scheme === "dark" ? "#3A5480" : "#C9C9C4",
+          false: c.border,
         }}
         thumbColor={t.colors.white}
       />
@@ -159,11 +249,12 @@ export function ToggleRow(props: {
   );
 }
 
-export function ErrorText(props: { message: string | null }) {
+/** `onDark` for navy surfaces, where the dark red would fail contrast; Coral passes there. */
+export function ErrorText(props: { message: string | null; onDark?: boolean }) {
   const styles = useThemedStyles(makeStyles);
   if (!props.message) return null;
   return (
-    <Text accessibilityRole="alert" style={styles.error}>
+    <Text accessibilityRole="alert" style={[styles.error, props.onDark && styles.errorOnDark]}>
       {props.message}
     </Text>
   );
@@ -204,6 +295,20 @@ const makeStyles = (c: Palette) =>
     choiceCorrect: { backgroundColor: t.colors.successGreen, borderColor: t.colors.successGreen },
     choiceWrong: { backgroundColor: t.colors.wrongFill, borderColor: t.colors.wrongFill },
     choiceText: { fontFamily: t.fonts.label, fontSize: 16, color: c.text },
+    choiceNote: { fontFamily: t.fonts.body, fontSize: 14, color: c.textMuted, marginTop: 2 },
+    chipRow: { flexDirection: "row", flexWrap: "wrap", gap: t.spacing.xs },
+    chip: {
+      minHeight: 44,
+      borderRadius: 22,
+      borderWidth: 1.5,
+      borderColor: c.text,
+      paddingHorizontal: t.spacing.md,
+      justifyContent: "center",
+      backgroundColor: c.surface,
+    },
+    chipText: { fontFamily: t.fonts.label, fontSize: 15, color: c.text },
+    textButton: { minHeight: 44, minWidth: 44, justifyContent: "center" },
+    textButtonText: { fontFamily: t.fonts.label, fontSize: 16, color: c.text },
     field: { marginBottom: t.spacing.md },
     label: { fontFamily: t.fonts.label, fontSize: 14, color: c.text, marginBottom: 6 },
     input: {
@@ -211,11 +316,19 @@ const makeStyles = (c: Palette) =>
       minHeight: 48,
       borderRadius: t.radius.button,
       borderWidth: 1,
-      borderColor: c.scheme === "dark" ? "#3A5480" : "#C9C9C4",
+      borderColor: c.border,
       backgroundColor: c.surface,
       paddingHorizontal: t.spacing.md,
       fontSize: 16,
       color: c.text,
+    },
+    inputWithToggle: { paddingRight: 72 },
+    inputToggle: {
+      position: "absolute",
+      right: t.spacing.md,
+      top: 0,
+      bottom: 0,
+      justifyContent: "center",
     },
     track: {
       height: 8,
@@ -231,7 +344,7 @@ const makeStyles = (c: Palette) =>
       minHeight: 56,
       paddingVertical: t.spacing.xs,
       borderBottomWidth: StyleSheet.hairlineWidth,
-      borderBottomColor: "#C9C9C4",
+      borderBottomColor: c.border,
     },
     toggleLabel: { fontFamily: t.fonts.label, fontSize: 16, color: c.text },
     toggleNote: {
@@ -243,8 +356,9 @@ const makeStyles = (c: Palette) =>
     },
     error: {
       fontFamily: t.fonts.body,
-      color: t.colors.wrongFill,
+      color: c.scheme === "dark" ? t.colors.coral : t.colors.wrongFill,
       fontSize: 14,
       marginTop: t.spacing.xs,
     },
+    errorOnDark: { color: t.colors.coral },
   });
