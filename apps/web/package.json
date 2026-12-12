@@ -16,9 +16,11 @@
     "prisma:migrate:deploy": "prisma migrate deploy",
     "prisma:seed": "prisma db seed",
     "admin:grant-role": "node prisma/grant-role.ts",
-    "content:import-legend-stories": "node scripts/import-legend-stories.ts"
+    "content:import-legend-stories": "node scripts/import-legend-stories.ts",
+    "content:run-pipeline": "node scripts/run-content-pipeline.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
     "@prisma/client": "^6.6.0",
     "@sankofa/contracts": "workspace:*",
     "firebase": "^13.4.0",
