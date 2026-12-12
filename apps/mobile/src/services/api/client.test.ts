@@ -76,4 +76,23 @@ describe("api client", () => {
       code: "BAD_RESPONSE",
     });
   });
+
+  it("sends FormData as multipart without forcing a JSON content type", async () => {
+    let seen: { method?: string; type: string | null; body: unknown } | null = null;
+    const request = createApiClient({
+      baseUrl: "http://api/v1",
+      fetchImpl: async (_url, init) => {
+        seen = {
+          method: init?.method,
+          type: new Headers(init?.headers).get("Content-Type"),
+          body: init?.body,
+        };
+        return jsonResponse(200, { data: { ok: true } });
+      },
+    });
+    const form = new FormData();
+    form.append("file", "x");
+    await request("/me/avatar", { method: "POST", body: form, schema });
+    expect(seen).toEqual({ method: "POST", type: null, body: form });
+  });
 });

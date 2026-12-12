@@ -29,6 +29,28 @@ export const sankofaApi = {
   updateProfile: async (input: UpdateProfileRequest) =>
     (await request("/me/profile", { method: "PATCH", body: input, schema: MeResponseSchema })).data,
 
+  /** Multipart upload of a picked photo; the server crops it to a square. */
+  uploadAvatar: async (photo: { uri: string; mimeType: string; name: string }) => {
+    const form = new FormData();
+    // React Native's FormData streams the file from its local uri.
+    form.append("file", {
+      uri: photo.uri,
+      type: photo.mimeType,
+      name: photo.name,
+    } as unknown as Blob);
+    return (
+      await request("/me/avatar", {
+        method: "POST",
+        body: form,
+        schema: MeResponseSchema,
+        timeoutMs: 60_000,
+      })
+    ).data;
+  },
+
+  removeAvatar: async () =>
+    (await request("/me/avatar", { method: "DELETE", schema: MeResponseSchema })).data,
+
   getFeed: async (cursor?: string) =>
     (await request("/feed", { query: { cursor }, schema: FeedResponseSchema })).data,
 

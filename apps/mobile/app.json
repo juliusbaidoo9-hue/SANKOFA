@@ -17,9 +17,7 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#0B1F3A"
       },
-      "permissions": [
-        "POST_NOTIFICATIONS"
-      ]
+      "permissions": ["POST_NOTIFICATIONS"]
     },
     "ios": {
       "bundleIdentifier": "com.sankofa.app",
@@ -30,6 +28,14 @@
         "expo-notifications",
         {
           "color": "#0B1F3A"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Sankofa uses your photos only when you choose a profile picture.",
+          "cameraPermission": false,
+          "microphonePermission": false
         }
       ],
       "expo-font"

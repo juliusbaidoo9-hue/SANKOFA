@@ -24,13 +24,16 @@ export interface ApiClientOptions {
 }
 
 export interface RequestOptions<S extends z.ZodTypeAny> {
-  method?: "GET" | "POST" | "PUT" | "PATCH";
+  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+  /** JSON-encoded, except FormData, which is sent as multipart as-is. */
   body?: unknown;
   query?: Record<string, string | undefined>;
   /** Envelope schema used to validate the JSON response. */
   schema: S;
   /** Send the Firebase ID token (default true). */
   auth?: boolean;
+  /** Overrides the client timeout, e.g. for photo uploads on slow networks. */
+  timeoutMs?: number;
 }
 
 /**
@@ -49,7 +52,9 @@ export function createApiClient(options: ApiClientOptions = {}) {
     forceRefresh: boolean,
   ): Promise<Response> {
     const headers: Record<string, string> = { Accept: "application/json" };
-    if (init.body !== undefined) headers["Content-Type"] = "application/json";
+    const multipart = typeof FormData !== "undefined" && init.body instanceof FormData;
+    // Multipart sets its own Content-Type with the boundary.
+    if (init.body !== undefined && !multipart) headers["Content-Type"] = "application/json";
     if (init.auth !== false && options.getToken) {
       const token = await options.getToken(forceRefresh);
       if (token) headers.Authorization = `Bearer ${token}`;
@@ -61,12 +66,17 @@ export function createApiClient(options: ApiClientOptions = {}) {
     const qs = query.length ? `?${new URLSearchParams(query).toString()}` : "";
 
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    const timer = setTimeout(() => controller.abort(), init.timeoutMs ?? timeoutMs);
     try {
       return await fetchImpl(`${baseUrl}${path}${qs}`, {
         method: init.method ?? "GET",
         headers,
-        body: init.body === undefined ? undefined : JSON.stringify(init.body),
+        body:
+          init.body === undefined
+            ? undefined
+            : multipart
+              ? (init.body as FormData)
+              : JSON.stringify(init.body),
         signal: controller.signal,
       });
     } catch {
