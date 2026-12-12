@@ -2,7 +2,15 @@ import React, { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { DAILY_GOAL_OPTIONS, type UpdateProfileRequest, type World } from "@sankofa/contracts";
-import { Choice, ErrorText, Field, PrimaryButton, ToggleRow } from "../../components/ui";
+import {
+  Chip,
+  ChipRow,
+  Choice,
+  ErrorText,
+  Field,
+  PrimaryButton,
+  ToggleRow,
+} from "../../components/ui";
 import { useMe, useSession } from "../../app/session";
 import { sankofaApi } from "../../services/api/sankofa";
 import { sankofaTheme as t } from "../../theme/tokens";
@@ -153,38 +161,38 @@ export function SettingsScreen(props: { onClose: () => void }) {
 
         <Text style={styles.section}>My business</Text>
         <Text style={styles.label}>Industry</Text>
-        <View style={styles.wrapRow}>
+        <ChipRow label="Industry">
           {INDUSTRIES.map((o) => (
-            <Choice
+            <Chip
               key={o.value}
               label={o.label}
               selected={p.industry === o.value}
               onPress={() => void save({ industry: o.value })}
             />
           ))}
-        </View>
+        </ChipRow>
         <Text style={styles.label}>Stage</Text>
-        <View style={styles.wrapRow}>
+        <ChipRow label="Stage">
           {STAGES.map((o) => (
-            <Choice
+            <Chip
               key={o.value}
               label={o.label}
               selected={p.businessStage === o.value}
               onPress={() => void save({ businessStage: o.value })}
             />
           ))}
-        </View>
+        </ChipRow>
         <Text style={styles.label}>Team size</Text>
-        <View style={styles.wrapRow}>
+        <ChipRow label="Team size">
           {TEAM_SIZES.map((o) => (
-            <Choice
+            <Chip
               key={o.value}
               label={o.label}
               selected={p.teamSize === o.value}
               onPress={() => void save({ teamSize: o.value })}
             />
           ))}
-        </View>
+        </ChipRow>
 
         <Text style={styles.section}>My worlds</Text>
         {WORLDS.map((w) => (
@@ -262,6 +270,14 @@ export function SettingsScreen(props: { onClose: () => void }) {
           note="Share anonymous usage data. Off until you turn it on."
           value={s.analyticsConsent}
           onChange={(v) => void save({ analyticsConsent: v })}
+        />
+
+        <Text style={styles.section}>Account</Text>
+        <PrimaryButton
+          label="Sign out"
+          variant="ghost"
+          onPress={() => void signOut().catch(() => undefined)}
+          style={styles.signOut}
         />
 
         <Text style={styles.section}>Delete account</Text>
@@ -343,12 +359,11 @@ const makeStyles = (c: Palette) =>
       marginBottom: t.spacing.xs,
     },
     row: { flexDirection: "row", gap: t.spacing.xs },
-    wrapRow: { flexDirection: "row", flexWrap: "wrap", columnGap: t.spacing.xs },
     label: {
       fontFamily: t.fonts.label,
       fontSize: 14,
       color: c.textMuted,
-      marginTop: t.spacing.xs,
+      marginTop: t.spacing.sm,
       marginBottom: 6,
     },
     times: {
@@ -382,5 +397,6 @@ const makeStyles = (c: Palette) =>
       marginBottom: t.spacing.sm,
     },
     gap: { marginTop: t.spacing.lg },
+    signOut: { marginTop: t.spacing.sm },
     danger: { borderColor: t.colors.wrongFill },
   });

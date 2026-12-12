@@ -11,7 +11,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { PrimaryButton } from "../../components/ui";
-import { HeaderLogo, Slogan } from "../../components/brand";
+import { HeaderLogo, LogoMark, Slogan } from "../../components/brand";
 import { sankofaTheme as t } from "../../theme/tokens";
 
 const SLIDES = [
@@ -30,7 +30,11 @@ const SLIDES = [
 ];
 
 /** Step 2: three-screen welcome with Skip, plus a guest preview option. */
-export function WelcomeCarousel(props: { onSignUp: () => void; onPreview: () => void }) {
+export function WelcomeCarousel(props: {
+  onSignUp: () => void;
+  onSignIn: () => void;
+  onPreview: () => void;
+}) {
   const { width } = useWindowDimensions();
   const [index, setIndex] = useState(0);
   const [height, setHeight] = useState(0);
@@ -68,6 +72,9 @@ export function WelcomeCarousel(props: { onSignUp: () => void; onPreview: () => 
         getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })}
         renderItem={({ item }) => (
           <View style={[styles.slide, { width, height: height || undefined }]}>
+            <View style={styles.mark}>
+              <LogoMark size={96} />
+            </View>
             <Text style={styles.title}>{item.title}</Text>
             <Text style={styles.text}>{item.text}</Text>
           </View>
@@ -85,9 +92,17 @@ export function WelcomeCarousel(props: { onSignUp: () => void; onPreview: () => 
           <Slogan />
         </View>
         <PrimaryButton label="Get started" onPress={props.onSignUp} />
-        <Pressable accessibilityRole="button" onPress={props.onPreview} style={styles.preview}>
-          <Text style={styles.previewText}>Look around first</Text>
-        </Pressable>
+        <View style={styles.links}>
+          <Pressable accessibilityRole="button" onPress={props.onPreview} style={styles.preview}>
+            <Text style={styles.previewText}>Look around first</Text>
+          </Pressable>
+          <Text style={styles.linkDivider} accessibilityElementsHidden>
+            ·
+          </Text>
+          <Pressable accessibilityRole="button" onPress={props.onSignIn} style={styles.preview}>
+            <Text style={styles.previewText}>I have an account</Text>
+          </Pressable>
+        </View>
       </View>
     </SafeAreaView>
   );
@@ -119,11 +134,20 @@ const styles = StyleSheet.create({
   dotActive: { backgroundColor: t.colors.coral, width: 20 },
   actions: { paddingHorizontal: t.spacing.lg, paddingBottom: t.spacing.md },
   slogan: { marginBottom: t.spacing.md },
+  mark: { marginBottom: t.spacing.lg },
+  links: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: t.spacing.sm,
+    marginTop: t.spacing.xs,
+  },
+  linkDivider: { color: t.colors.mutedOnNavy, fontSize: 16 },
   preview: {
     minHeight: 48,
     alignItems: "center",
     justifyContent: "center",
-    marginTop: t.spacing.xs,
+    paddingHorizontal: 4,
   },
   previewText: { fontFamily: t.fonts.label, color: t.colors.offWhite, fontSize: 16 },
 });

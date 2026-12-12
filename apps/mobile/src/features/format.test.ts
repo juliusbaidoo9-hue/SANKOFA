@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Reward } from "@sankofa/contracts";
-import { rewardMessage, streakLabel } from "./format";
+import { CARD_TYPE_NAMES, rewardMessage, streakLabel } from "./format";
 
 const summary: Reward["summary"] = {
   totalXp: 510,
@@ -51,5 +51,13 @@ describe("reward copy", () => {
   it("labels streaks", () => {
     expect(streakLabel(0)).toBe("No streak yet");
     expect(streakLabel(1)).toBe("1-day streak");
+  });
+});
+
+describe("card type names", () => {
+  it("uses learner-facing names, not raw enum values", () => {
+    expect(CARD_TYPE_NAMES.STORY_TRAILER).toBe("Story");
+    expect(CARD_TYPE_NAMES.SKILL_BITE).toBe("Skill bite");
+    for (const name of Object.values(CARD_TYPE_NAMES)) expect(name).not.toMatch(/_/);
   });
 });

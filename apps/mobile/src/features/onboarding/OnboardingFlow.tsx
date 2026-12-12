@@ -20,7 +20,16 @@ import {
   type UpdateProfileRequest,
   type World,
 } from "@sankofa/contracts";
-import { Choice, ErrorText, Field, PrimaryButton, ProgressBar } from "../../components/ui";
+import {
+  Chip,
+  ChipRow,
+  Choice,
+  ErrorText,
+  Field,
+  PrimaryButton,
+  ProgressBar,
+  TextButton,
+} from "../../components/ui";
 import { useMe, useSession } from "../../app/session";
 import { sankofaApi } from "../../services/api/sankofa";
 import { sankofaTheme as t } from "../../theme/tokens";
@@ -95,6 +104,24 @@ export function OnboardingFlow() {
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         <View style={styles.progress}>
+          <View style={styles.progressTop}>
+            <View style={styles.side}>
+              {index > 0 && !busy ? (
+                <TextButton
+                  label="Back"
+                  accessibilityLabel="Back to the previous step"
+                  onPress={() => {
+                    setError(null);
+                    setStep(STEPS[index - 1]!);
+                  }}
+                />
+              ) : null}
+            </View>
+            <Text style={styles.stepCount}>
+              Step {index + 1} of {STEPS.length}
+            </Text>
+            <View style={styles.side} />
+          </View>
           <ProgressBar value={(index + 1) / STEPS.length} color={t.colors.coral} />
         </View>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
@@ -137,7 +164,8 @@ export function OnboardingFlow() {
               {WORLDS.map((w) => (
                 <Choice
                   key={w.value}
-                  label={`${w.label} — ${w.note}`}
+                  label={w.label}
+                  note={w.note}
                   selected={worlds.includes(w.value)}
                   onPress={() =>
                     setWorlds((cur) =>
@@ -160,32 +188,38 @@ export function OnboardingFlow() {
             <>
               <Title text="About your business" sub="So your feed fits what you do." />
               <Text style={styles.group}>Industry</Text>
-              {INDUSTRIES.map((o) => (
-                <Choice
-                  key={o.value}
-                  label={o.label}
-                  selected={industry === o.value}
-                  onPress={() => setIndustry(o.value)}
-                />
-              ))}
+              <ChipRow label="Industry">
+                {INDUSTRIES.map((o) => (
+                  <Chip
+                    key={o.value}
+                    label={o.label}
+                    selected={industry === o.value}
+                    onPress={() => setIndustry(o.value)}
+                  />
+                ))}
+              </ChipRow>
               <Text style={styles.group}>Stage</Text>
-              {STAGES.map((o) => (
-                <Choice
-                  key={o.value}
-                  label={o.label}
-                  selected={stage === o.value}
-                  onPress={() => setStage(o.value)}
-                />
-              ))}
+              <ChipRow label="Stage">
+                {STAGES.map((o) => (
+                  <Chip
+                    key={o.value}
+                    label={o.label}
+                    selected={stage === o.value}
+                    onPress={() => setStage(o.value)}
+                  />
+                ))}
+              </ChipRow>
               <Text style={styles.group}>Team size</Text>
-              {TEAM_SIZES.map((o) => (
-                <Choice
-                  key={o.value}
-                  label={o.label}
-                  selected={team === o.value}
-                  onPress={() => setTeam(o.value)}
-                />
-              ))}
+              <ChipRow label="Team size">
+                {TEAM_SIZES.map((o) => (
+                  <Chip
+                    key={o.value}
+                    label={o.label}
+                    selected={team === o.value}
+                    onPress={() => setTeam(o.value)}
+                  />
+                ))}
+              </ChipRow>
               <PrimaryButton
                 label="Continue"
                 loading={busy}
@@ -341,7 +375,15 @@ function Title(props: { text: string; sub: string }) {
 const makeStyles = (c: Palette) =>
   StyleSheet.create({
     root: { flex: 1, backgroundColor: c.bg },
-    progress: { paddingHorizontal: t.spacing.lg, paddingTop: t.spacing.md },
+    progress: { paddingHorizontal: t.spacing.lg, paddingTop: t.spacing.xs },
+    progressTop: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      marginBottom: t.spacing.xs,
+    },
+    side: { width: 72, minHeight: 44, justifyContent: "center" },
+    stepCount: { fontFamily: t.fonts.label, fontSize: 13, color: c.textMuted },
     content: { padding: t.spacing.lg, paddingBottom: t.spacing.xl },
     title: {
       fontFamily: t.fonts.headline,

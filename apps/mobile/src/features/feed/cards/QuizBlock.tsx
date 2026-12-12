@@ -108,7 +108,7 @@ export function QuizBlock(props: {
           </View>
         );
       })}
-      <ErrorText message={error} />
+      <ErrorText message={error} onDark={props.dark} />
     </View>
   );
 }

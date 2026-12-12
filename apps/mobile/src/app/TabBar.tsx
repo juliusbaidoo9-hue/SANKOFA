@@ -42,7 +42,7 @@ const makeStyles = (c: Palette) =>
       flexDirection: "row",
       backgroundColor: c.chrome,
       borderTopWidth: StyleSheet.hairlineWidth,
-      borderTopColor: "#2E3A57",
+      borderTopColor: "#2E4468",
       paddingTop: t.spacing.xs,
     },
     tab: { flex: 1, minHeight: 48, alignItems: "center", justifyContent: "center" },

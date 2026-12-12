@@ -35,3 +35,10 @@ describe.each<[string, Palette]>([
     }
   });
 });
+
+describe("border role", () => {
+  it("is visible against bg in both palettes", () => {
+    expect(contrast(lightPalette.border, lightPalette.bg)).toBeGreaterThan(1.3);
+    expect(contrast(darkPalette.border, darkPalette.bg)).toBeGreaterThan(1.3);
+  });
+});

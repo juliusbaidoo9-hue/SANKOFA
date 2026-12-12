@@ -14,7 +14,7 @@ import { usePalette, useThemedStyles, type Palette } from "../theme/theme";
 import { useSession } from "./session";
 import { TabBar, type Tab } from "./TabBar";
 
-type SignedOutScreen = "welcome" | "guest" | "auth";
+type SignedOutScreen = "welcome" | "guest" | "auth" | "signIn";
 
 /**
  * Top-level flow without a navigation library (keeps the APK small):
@@ -39,7 +39,9 @@ export function AppRoot() {
   if (state.status === "error") {
     return (
       <SafeAreaView style={styles.center}>
-        <Text style={styles.errorTitle}>We couldn't load your account</Text>
+        <Text style={styles.errorTitle} accessibilityRole="header">
+          We couldn't load your account
+        </Text>
         <Text style={styles.errorBody}>{state.message}</Text>
         <PrimaryButton label="Try again" onPress={() => void refresh()} style={styles.gap} />
         <PrimaryButton
@@ -54,14 +56,26 @@ export function AppRoot() {
 
   if (state.status === "signedOut") {
     if (signedOutScreen === "guest") {
-      return <GuestPreviewScreen onSignUp={() => setSignedOutScreen("auth")} />;
+      return (
+        <GuestPreviewScreen
+          onSignUp={() => setSignedOutScreen("auth")}
+          onBack={() => setSignedOutScreen("welcome")}
+        />
+      );
     }
-    if (signedOutScreen === "auth") {
-      return <AuthScreen onBack={() => setSignedOutScreen("welcome")} />;
+    if (signedOutScreen === "auth" || signedOutScreen === "signIn") {
+      return (
+        <AuthScreen
+          key={signedOutScreen}
+          initialMode={signedOutScreen === "signIn" ? "signIn" : "signUp"}
+          onBack={() => setSignedOutScreen("welcome")}
+        />
+      );
     }
     return (
       <WelcomeCarousel
         onSignUp={() => setSignedOutScreen("auth")}
+        onSignIn={() => setSignedOutScreen("signIn")}
         onPreview={() => setSignedOutScreen("guest")}
       />
     );

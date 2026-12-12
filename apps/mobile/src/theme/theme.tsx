@@ -20,6 +20,8 @@ export type Palette = {
   textMuted: string;
   /** Hairlines, progress and toggle tracks. */
   rule: string;
+  /** Input outlines, list dividers and off toggle tracks (stronger than rule). */
+  border: string;
   /** Coral used as text or a small mark on bg/surface. */
   accentText: string;
   /** Correct/success text on bg/surface. */
@@ -37,6 +39,7 @@ export const lightPalette: Palette = {
   text: t.colors.navy,
   textMuted: t.colors.mutedText,
   rule: t.colors.rule,
+  border: "#C9C9C4",
   accentText: t.colors.coralText,
   successText: t.colors.successGreen,
   inverse: t.colors.navy,
@@ -50,6 +53,7 @@ export const darkPalette: Palette = {
   text: t.colors.cream,
   textMuted: t.colors.mutedOnNavy,
   rule: "#2A4166",
+  border: "#3A5480",
   accentText: t.colors.coral,
   successText: t.colors.mint,
   inverse: "#1D3D6B",
