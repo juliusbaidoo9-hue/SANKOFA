@@ -1,5 +1,7 @@
 import { ACCOUNT_DELETION_SLA_DAYS, type AccountDeletionResult } from "@sankofa/contracts";
 import { prisma } from "@/infrastructure/database/prisma";
+import { ownAvatarKey } from "./avatar.service";
+import type { MediaStoragePort } from "@/infrastructure/storage/storage.port";
 import { assertAuthenticated, type AuthActor } from "@/shared/authorization/rbac";
 
 /** Days a request waits before purge, leaving room for support to stop a mistaken request. */
@@ -45,17 +47,23 @@ export async function requestAccountDeletion(
 /**
  * Daily job: hard-deletes Sankofa data (cascades to profile, progress, XP) and the
  * Firebase identity for requests older than the grace period. Returns counts.
+ * The profile photo is removed from media storage too, when one is passed.
  * Content and audit data that are not personal stay untouched.
  */
 export async function purgeDeletedAccounts(
   revoker: IdentityRevoker,
   db: typeof prisma = prisma,
   now: Date = new Date(),
+  storage?: MediaStoragePort,
 ): Promise<{ purged: number; failed: number }> {
   const cutoff = new Date(now.getTime() - ACCOUNT_PURGE_GRACE_DAYS * DAY_MS);
   const due = await db.user.findMany({
     where: { deletionRequestedAt: { lte: cutoff } },
-    select: { id: true, authIdentities: { select: { firebaseUid: true } } },
+    select: {
+      id: true,
+      authIdentities: { select: { firebaseUid: true } },
+      profile: { select: { avatarUrl: true } },
+    },
     take: 500,
   });
 
@@ -67,6 +75,8 @@ export async function purgeDeletedAccounts(
         await revoker.deleteIdentity(identity.firebaseUid);
       }
       await db.user.delete({ where: { id: user.id } });
+      const avatarKey = ownAvatarKey(user.id, user.profile?.avatarUrl);
+      if (storage && avatarKey) await storage.deleteObject(avatarKey).catch(() => undefined);
       purged += 1;
     } catch {
       failed += 1;

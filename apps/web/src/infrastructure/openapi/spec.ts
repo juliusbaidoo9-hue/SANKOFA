@@ -282,6 +282,40 @@ export function buildOpenApiSpec(serverUrl = "/api/v1") {
           },
         },
       },
+      "/me/avatar": {
+        post: {
+          tags: ["Users"],
+          summary: "Set my profile photo",
+          description:
+            "Optional. JPEG, PNG or WebP up to 5 MB, checked by content. Stored as a 512px square WebP with metadata removed; the previous photo is deleted. Returns the updated profile.",
+          security: [{ BearerAuth: [] }],
+          requestBody: {
+            required: true,
+            content: {
+              "multipart/form-data": {
+                schema: {
+                  type: "object",
+                  required: ["file"],
+                  properties: { file: { type: "string", format: "binary" } },
+                },
+              },
+            },
+          },
+          responses: {
+            "200": { description: "Updated", content: json(ref("MeResponse")) },
+            ...errorResponses(["400", "401", "403"]),
+          },
+        },
+        delete: {
+          tags: ["Users"],
+          summary: "Remove my profile photo",
+          security: [{ BearerAuth: [] }],
+          responses: {
+            "200": { description: "Updated", content: json(ref("MeResponse")) },
+            ...errorResponses(["401", "403"]),
+          },
+        },
+      },
       "/me/account-deletion": {
         post: {
           tags: ["Users"],

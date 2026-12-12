@@ -62,7 +62,8 @@ export type UserSettings = z.infer<typeof UserSettingsSchema>;
 
 export const UserProfileSchema = z.object({
   firstName: z.string().nullable(),
-  avatarUrl: z.string().url().nullable(),
+  /** Absolute (Supabase) or, in development, relative to the API origin. */
+  avatarUrl: z.string().nullable(),
   country: z.string().nullable(),
   city: z.string().nullable(),
   worlds: z.array(WorldSchema),
@@ -94,7 +95,6 @@ export type MeResponse = z.infer<typeof MeResponseSchema>;
 export const UpdateProfileRequestSchema = z
   .object({
     firstName: z.string().trim().min(1).max(60),
-    avatarUrl: z.string().url().max(500).nullable(),
     country: z.string().trim().min(2).max(60),
     city: z.string().trim().min(1).max(80),
     worlds: z.array(MvpWorldSchema).min(1).max(MVP_WORLDS.length),
@@ -114,6 +114,15 @@ export const UpdateProfileRequestSchema = z
   .partial()
   .strict();
 export type UpdateProfileRequest = z.infer<typeof UpdateProfileRequestSchema>;
+
+/* ---------- Profile photo ---------- */
+
+/**
+ * POST /me/avatar takes multipart `file` (JPEG, PNG or WebP) up to this size and
+ * stores a 512px square WebP. DELETE /me/avatar removes it. Both return `Me`.
+ * The photo can only be set by upload, never by pointing at another URL.
+ */
+export const MAX_AVATAR_UPLOAD_BYTES = 5 * 1024 * 1024;
 
 /* ---------- Account deletion (Ghana Data Protection Act, 30-day SLA) ---------- */
 

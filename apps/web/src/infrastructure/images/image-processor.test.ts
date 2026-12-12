@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import sharp from "sharp";
-import { processImage } from "./image-processor";
+import { processAvatar, processImage } from "./image-processor";
 
 async function png(width: number, height: number) {
   return new Uint8Array(
@@ -35,5 +35,21 @@ describe("processImage", () => {
         .toBuffer(),
     );
     await expect(processImage(gif)).rejects.toThrow("JPEG, PNG or WebP");
+  });
+});
+
+describe("processAvatar", () => {
+  it("crops to a 512px square WebP and drops metadata", async () => {
+    const out = await processAvatar(await png(2000, 1200));
+    expect(out).toMatchObject({ width: 512, height: 512, mimeType: "image/webp" });
+    const meta = await sharp(out.body).metadata();
+    expect(meta.format).toBe("webp");
+    expect(meta.exif).toBeUndefined();
+  });
+
+  it("rejects files that are not photos", async () => {
+    await expect(processAvatar(new TextEncoder().encode("<svg/>"))).rejects.toThrow(
+      "isn't an image",
+    );
   });
 });
