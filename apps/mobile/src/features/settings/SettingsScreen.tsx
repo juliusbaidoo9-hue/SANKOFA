@@ -16,6 +16,7 @@ import { sankofaApi } from "../../services/api/sankofa";
 import { sankofaTheme as t } from "../../theme/tokens";
 import { useThemedStyles, type Palette } from "../../theme/theme";
 import { deviceTimeZone } from "../format";
+import { ProfilePhotoRow } from "./ProfilePhotoRow";
 import {
   formatTime,
   INDUSTRIES,
@@ -133,6 +134,7 @@ export function SettingsScreen(props: { onClose: () => void }) {
         <ErrorText message={error} />
 
         <Text style={styles.section}>About you</Text>
+        <ProfilePhotoRow onError={setError} />
         <Field
           label="First name"
           value={firstName}

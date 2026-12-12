@@ -3,6 +3,7 @@ import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "r
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { Badge, FeedCard } from "@sankofa/contracts";
 import { PrimaryButton, ProgressBar, TextButton } from "../../components/ui";
+import { ProfileAvatar } from "../../components/ProfileAvatar";
 import { useMe, useSession } from "../../app/session";
 import { sankofaApi } from "../../services/api/sankofa";
 import { sankofaTheme as t } from "../../theme/tokens";
@@ -83,10 +84,8 @@ export function MeScreen() {
         <View style={styles.topBar}>
           <TextButton label="Settings" align="right" onPress={() => setShowSettings(true)} />
         </View>
-        <View style={styles.avatar} accessibilityElementsHidden>
-          <Text style={styles.avatarText}>
-            {(me.profile.firstName ?? "S").slice(0, 1).toUpperCase()}
-          </Text>
+        <View style={styles.avatar}>
+          <ProfileAvatar avatarUrl={me.profile.avatarUrl} firstName={me.profile.firstName} />
         </View>
         <Text style={styles.name} accessibilityRole="header">
           {me.profile.firstName ?? "Learner"}
@@ -183,16 +182,7 @@ const makeStyles = (c: Palette) =>
   StyleSheet.create({
     root: { flex: 1, backgroundColor: c.bg },
     content: { padding: t.spacing.lg, paddingBottom: t.spacing.xl },
-    avatar: {
-      width: 72,
-      height: 72,
-      borderRadius: 36,
-      backgroundColor: c.inverse,
-      alignItems: "center",
-      justifyContent: "center",
-      alignSelf: "center",
-    },
-    avatarText: { fontFamily: t.fonts.headline, color: t.colors.white, fontSize: 30 },
+    avatar: { alignSelf: "center" },
     name: {
       fontFamily: t.fonts.headline,
       fontSize: t.typography.h1,
