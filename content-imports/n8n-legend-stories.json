@@ -1,0 +1,246 @@
+[
+  {
+    "type": "STORY_TRAILER",
+    "title": "From Trader to Titan: Aliko Dangote",
+    "body": {
+      "hook": "Why buy sugar when you can make it?",
+      "text": "Kano, Nigeria. A young trader buys sugar and sells sugar, just like everyone else. Then one question changes everything: why buy it, when you can make it? From trading sugar to making it. That is how Aliko Dangote built an empire.",
+      "mediaUrl": "https://f002.backblazeb2.com/file/creatomate-c8xg3hsxdu/1d0bb8cb-3216-4c06-a7e6-c6492bd69ea8.mp4"
+    },
+    "worlds": [
+      "BUSINESS"
+    ],
+    "estimatedSeconds": 60,
+    "sourceName": "Sankofa Legend Stories (n8n video pipeline)",
+    "disclaimer": null,
+    "claims": [
+      {
+        "text": "Story about Aliko Dangote, a living person: facts in the text and video need a person to verify them.",
+        "kind": "LIVING_PERSON",
+        "sources": []
+      }
+    ],
+    "ai": {
+      "model": "n8n-video-pipeline",
+      "promptVersion": "legend-story-v1"
+    }
+  },
+  {
+    "type": "STORY_TRAILER",
+    "title": "The Door Was Locked: Strive Masiyiwa",
+    "body": {
+      "hook": "The state said mobile phones had no future. He went to court.",
+      "text": "Zimbabwe, 1993. Engineer Strive Masiyiwa wants mobile phones for ordinary people, but the state phone company has a monopoly and says no. He goes to court, wins, then loses on appeal. In 1995 the Supreme Court agrees that blocking private networks violates freedom of expression. The licence is still delayed. He says officials asked for bribes, and he refused. The fight lasts five years and nearly bankrupts him. In July 1998 Econet goes live. When the door is locked, keep knocking, the honest way.",
+      "mediaUrl": "https://f002.backblazeb2.com/file/creatomate-c8xg3hsxdu/1bba07e9-95b3-4146-a257-b6e0530f75a2.mp4"
+    },
+    "worlds": [
+      "BUSINESS"
+    ],
+    "estimatedSeconds": 60,
+    "sourceName": null,
+    "disclaimer": "Photos: Frank-Jurgen Richter / Horasis, CC BY-SA 2.0, via Wikimedia Commons; Pexels",
+    "claims": [
+      {
+        "text": "Story about Strive Masiyiwa, a living person: facts in the text and video need a person to verify them.",
+        "kind": "LIVING_PERSON",
+        "sources": []
+      }
+    ],
+    "ai": {
+      "model": "n8n-video-pipeline",
+      "promptVersion": "legend-story-v1"
+    }
+  },
+  {
+    "type": "STORY_TRAILER",
+    "title": "Locked in the Library: John Pierpont Morgan",
+    "body": {
+      "hook": "1907: a bank panic, no central bank, and one man with the keys.",
+      "text": "New York, October 1907. Fear spreads and the Knickerbocker Trust faces a run and shuts its doors. There is no central bank, so the country turns to J.P. Morgan, aged seventy. He gets fourteen banks to put up more than twenty-three million dollars in minutes. Then he calls the trust company leaders to his library and locks the doors until a deal is reached. The panic eases, but Americans ask whether one man should hold this much power. Six years later, America creates its central bank.",
+      "mediaUrl": "https://f002.backblazeb2.com/file/creatomate-c8xg3hsxdu/5d30d2a9-d1fd-424d-a06e-516fe7fa3723.mp4"
+    },
+    "worlds": [
+      "BUSINESS"
+    ],
+    "estimatedSeconds": 60,
+    "sourceName": null,
+    "disclaimer": "Photo: Library of Congress",
+    "claims": [],
+    "ai": {
+      "model": "n8n-video-pipeline",
+      "promptVersion": "legend-story-v1"
+    }
+  },
+  {
+    "type": "STORY_TRAILER",
+    "title": "Ten Shillings, Twelve Jars: Esther Afua Ocloo",
+    "body": {
+      "hook": "Ten shillings, some oranges and twelve jars.",
+      "text": "With ten shillings from her aunt, young Esther Nkulenu buys oranges, sugar, firewood and twelve jars. She sells marmalade at a shilling a jar and reinvests the profit. Her old school gives her a contract, then the army orders juice, and she builds a factory with her savings. Banks will not lend without collateral, a struggle that shapes a bigger idea: she co-founds Women's World Banking and from 1979 is its first chair. She is Esther Ocloo, founder of Nkulenu Industries. Start with what you have.",
+      "mediaUrl": "https://f002.backblazeb2.com/file/creatomate-c8xg3hsxdu/9df6940c-aa97-4665-9551-bf08274024e7.mp4"
+    },
+    "worlds": [
+      "BUSINESS"
+    ],
+    "estimatedSeconds": 60,
+    "sourceName": null,
+    "disclaimer": "Illustrative photos: Rob Wicks / Unsplash",
+    "claims": [],
+    "ai": {
+      "model": "n8n-video-pipeline",
+      "promptVersion": "legend-story-v1"
+    }
+  },
+  {
+    "type": "STORY_TRAILER",
+    "title": "The Customers Nobody Saw: Mo Ibrahim",
+    "body": {
+      "hook": "55 million people, about 3,000 phones, and banks staying away.",
+      "text": "1998. The DR Congo has about fifty-five million people and around three thousand phones. Banks are staying away from Africa, but Sudan-born engineer Mo Ibrahim sees customers waiting. He starts the company later called Celtel, raising most of the money from investors who take shares. His rule: no bribes, and staff get a share too. By 2005 Celtel has about twenty-four million customers in fourteen countries, and is sold for 3.4 billion dollars. Look for the customers everyone else ignores.",
+      "mediaUrl": "https://f002.backblazeb2.com/file/creatomate-c8xg3hsxdu/f82b0097-c919-489b-a280-de2550826a03.mp4"
+    },
+    "worlds": [
+      "BUSINESS"
+    ],
+    "estimatedSeconds": 60,
+    "sourceName": null,
+    "disclaimer": "Illustrative photos: Olumide Bamgbelu, Chirag Haldar / Unsplash",
+    "claims": [
+      {
+        "text": "Story about Mo Ibrahim, a living person: facts in the text and video need a person to verify them.",
+        "kind": "LIVING_PERSON",
+        "sources": []
+      }
+    ],
+    "ai": {
+      "model": "n8n-video-pipeline",
+      "promptVersion": "legend-story-v1"
+    }
+  },
+  {
+    "type": "STORY_TRAILER",
+    "title": "She Bought a Whole Container: Kate Quartey-Papafio",
+    "body": {
+      "hook": "She couldn't find good cable for her house, so she bought a container.",
+      "text": "Building their house, Kate Quartey-Papafio and her husband cannot find electrical cable they trust. So Kate buys a whole container abroad, uses some and sells the rest. If she struggled, other builders must too. In 1992 she founds Reroy Cables. First it imports finished cable, then it completes semi-finished products in Ghana. The trader becomes a manufacturer, adding transformers and switches and exporting across West Africa. What is frustrating you today? It may be your best business idea.",
+      "mediaUrl": "https://f002.backblazeb2.com/file/creatomate-c8xg3hsxdu/f5f127e4-7e2b-4dc5-9549-abbe078518bc.mp4"
+    },
+    "worlds": [
+      "BUSINESS"
+    ],
+    "estimatedSeconds": 60,
+    "sourceName": null,
+    "disclaimer": "Illustrative photos: Prince Enos / Pexels; Maxx Sas, Sergej (skstrannik) / Unsplash",
+    "claims": [],
+    "ai": {
+      "model": "n8n-video-pipeline",
+      "promptVersion": "legend-story-v1"
+    }
+  },
+  {
+    "type": "STORY_TRAILER",
+    "title": "She Taught Others to Sell: Madam C.J. Walker",
+    "body": {
+      "hook": "One woman can only knock on so many doors.",
+      "text": "America, late 1800s. Sarah, a young widow, washes clothes for little pay. When her hair begins to fall out, she tries treatments and later sells her own hair products. As Madam C.J. Walker she visits homes, churches and clubs to show women how they work. But one woman can only knock on so many doors, so she teaches other women to sell for a commission. In 1910 she builds a factory in Indianapolis, and her agents grow into the thousands. Learn to sell it yourself. Then teach others.",
+      "mediaUrl": "https://f002.backblazeb2.com/file/creatomate-c8xg3hsxdu/a207a0d9-0c4a-4c52-9de4-52d7980767f9.mp4"
+    },
+    "worlds": [
+      "BUSINESS"
+    ],
+    "estimatedSeconds": 60,
+    "sourceName": null,
+    "disclaimer": "1920 advertisement: Library of Congress, LC-DIG-ppmsca-02902. Door (illustrative): Vishwanth Pindiboina / Unsplash",
+    "claims": [],
+    "ai": {
+      "model": "n8n-video-pipeline",
+      "promptVersion": "legend-story-v1"
+    }
+  },
+  {
+    "type": "STORY_TRAILER",
+    "title": "A Plank and Two Barrels: Amadeo Peter Giannini",
+    "body": {
+      "hook": "After the 1906 earthquake, his desk was a plank across two barrels.",
+      "text": "San Francisco, 1904. Most banks serve the wealthy. Former produce trader A.P. Giannini opens the Bank of Italy in a converted saloon and lends to small farmers and businesses. On 18 April 1906 an earthquake strikes and fire spreads. He moves the bank's gold and cash out of the fire's path in a borrowed produce wagon. Then, with a plank across two barrels as his desk, he lends to people rebuilding their lives, trusting a face and a signature. Treat the small customer well.",
+      "mediaUrl": "https://f002.backblazeb2.com/file/creatomate-c8xg3hsxdu/b6ee8c63-54da-4f81-a975-fa99043bb59c.mp4"
+    },
+    "worlds": [
+      "BUSINESS"
+    ],
+    "estimatedSeconds": 60,
+    "sourceName": null,
+    "disclaimer": "Photos: Arnold Genthe, 1906, Library of Congress",
+    "claims": [],
+    "ai": {
+      "model": "n8n-video-pipeline",
+      "promptVersion": "legend-story-v1"
+    }
+  },
+  {
+    "type": "STORY_TRAILER",
+    "title": "The Blacksmith's Cocoa Pods: Tetteh Quarshie",
+    "body": {
+      "hook": "Did he really swallow cocoa beans to bring them home?",
+      "text": "The keepers of Tetteh Quarshie's farm say no. He was a master blacksmith at Akuapem-Mampong. In 1870 he sailed to Fernando Po, and years later came home with cocoa. In 1879 he planted the seeds at Mampong. Others had tried cocoa before, but his trees became a business: he sold pods to other farmers, and cocoa spread village to village on farmers' own money. By 1911 the Gold Coast was the world's leading cocoa exporter. A new idea spreads when people can try it small and copy their neighbour.",
+      "mediaUrl": "https://f002.backblazeb2.com/file/creatomate-c8xg3hsxdu/f33d410c-8d3d-40f2-87de-9f1847475bd6.mp4"
+    },
+    "worlds": [
+      "BUSINESS"
+    ],
+    "estimatedSeconds": 60,
+    "sourceName": null,
+    "disclaimer": "Photos: Seyiram and Zeal Creative Studios / Pexels",
+    "claims": [],
+    "ai": {
+      "model": "n8n-video-pipeline",
+      "promptVersion": "legend-story-v1"
+    }
+  },
+  {
+    "type": "STORY_TRAILER",
+    "title": "He Opened the Books: Josiah Wedgwood",
+    "body": {
+      "hook": "When the crisis hit, he finally worked out what everything cost.",
+      "text": "England, 1765. Potter Josiah Wedgwood wins an order from Queen Charlotte and turns it into a brand, Queen's Ware. Profits come easily, so he tracks costs loosely. Then a credit crisis hits in 1772. Orders fall, stock piles up, prices must drop. How low can he go? He works out the full cost of thirty-one products, and finds sales were being hidden from his books. Then he sees that many costs stay the same, busy or quiet, so volume matters. Know your costs before the crisis.",
+      "mediaUrl": "https://f002.backblazeb2.com/file/creatomate-c8xg3hsxdu/5c1a3e43-2bf9-4977-9c87-048b4b6f01bf.mp4"
+    },
+    "worlds": [
+      "BUSINESS"
+    ],
+    "estimatedSeconds": 60,
+    "sourceName": null,
+    "disclaimer": "Portraits: National Gallery of Art, Washington, Rosenwald Collection; courtesy of Science History Institute (public domain). Pottery: Elizabeth Gartside / Pexels",
+    "claims": [],
+    "ai": {
+      "model": "n8n-video-pipeline",
+      "promptVersion": "legend-story-v1"
+    }
+  },
+  {
+    "type": "STORY_TRAILER",
+    "title": "One Storm, No Insurance: Daniel McKorley",
+    "body": {
+      "hook": "He made his first million by 28. One storm took it away.",
+      "text": "McDan Shipping founder Daniel McKorley grew up in La, Accra, and worked as a trotro mate to pay school fees. He started at a shipping company cleaning floors and worked up through deliveries, imports and exports. On the side he traded maize and later coffee, and made his first million by twenty-eight. Then a storm ripped the roof off his uninsured warehouse and soaked the coffee. Within four years he had lost the million, and sold his car to start again. You cannot stop every storm, but you can plan for one.",
+      "mediaUrl": "https://f002.backblazeb2.com/file/creatomate-c8xg3hsxdu/346504b2-c5d1-4eaf-b89e-8a94443429a6.mp4"
+    },
+    "worlds": [
+      "BUSINESS"
+    ],
+    "estimatedSeconds": 60,
+    "sourceName": null,
+    "disclaimer": "Illustrative photos: Maxx Sas / Unsplash; cottonbro studio, Tsvetoslav Hristov / Pexels",
+    "claims": [
+      {
+        "text": "Story about Daniel McKorley, a living person: facts in the text and video need a person to verify them.",
+        "kind": "LIVING_PERSON",
+        "sources": []
+      }
+    ],
+    "ai": {
+      "model": "n8n-video-pipeline",
+      "promptVersion": "legend-story-v1"
+    }
+  }
+]
