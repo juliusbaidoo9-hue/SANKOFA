@@ -44,3 +44,37 @@ export async function processImage(input: Uint8Array): Promise<ProcessedImage> {
     throw new ValidationError("That image is too large or damaged. Try a smaller photo.");
   }
 }
+
+/** Profile photos are stored as a square WebP of this size. */
+export const AVATAR_SIZE = 512;
+
+/**
+ * Profile photo: same content checks as processImage, then a centred square
+ * crop at AVATAR_SIZE. Metadata such as EXIF and GPS is dropped.
+ */
+export async function processAvatar(input: Uint8Array): Promise<ProcessedImage> {
+  let format: string | undefined;
+  try {
+    format = (await sharp(input, { limitInputPixels: MAX_INPUT_PIXELS }).metadata()).format;
+  } catch {
+    throw new ValidationError("That file isn't an image we can read.");
+  }
+  if (!format || !ACCEPTED_FORMATS.has(format)) {
+    throw new ValidationError("Upload a JPEG, PNG or WebP photo.");
+  }
+  try {
+    const { data, info } = await sharp(input, { limitInputPixels: MAX_INPUT_PIXELS })
+      .rotate()
+      .resize({ width: AVATAR_SIZE, height: AVATAR_SIZE, fit: "cover", position: "attention" })
+      .webp({ quality: 80 })
+      .toBuffer({ resolveWithObject: true });
+    return {
+      body: new Uint8Array(data),
+      width: info.width,
+      height: info.height,
+      mimeType: "image/webp",
+    };
+  } catch {
+    throw new ValidationError("That image is too large or damaged. Try a smaller photo.");
+  }
+}

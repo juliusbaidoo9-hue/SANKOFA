@@ -1,5 +1,6 @@
 import { withPublic, ok, assertInternalSecret } from "../../_lib/http";
 import { firebaseIdentityRevoker } from "@/infrastructure/firebase/admin";
+import { getMediaStorage } from "@/infrastructure/storage";
 import { purgeDeletedAccounts } from "@/modules/users";
 
 export const dynamic = "force-dynamic";
@@ -11,5 +12,5 @@ export const dynamic = "force-dynamic";
  */
 export const POST = withPublic(async (request) => {
   assertInternalSecret(request, "CRON_SECRET");
-  return ok(await purgeDeletedAccounts(firebaseIdentityRevoker));
+  return ok(await purgeDeletedAccounts(firebaseIdentityRevoker, undefined, undefined, getMediaStorage()));
 });
