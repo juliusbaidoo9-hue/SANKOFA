@@ -13,12 +13,19 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@expo/vector-icons": "^15.1.1",
+    "@react-native-async-storage/async-storage": "2.2.0",
     "@sankofa/contracts": "workspace:*",
     "expo": "^58.1.1",
+    "expo-image-picker": "~58.0.10",
+    "expo-linear-gradient": "~58.0.4",
+    "expo-notifications": "~58.1.12",
     "expo-status-bar": "^58.0.5",
     "react": "^19.3.0",
+    "react-dom": "19.3.0",
     "react-native": "^0.88.1",
-    "react-native-safe-area-context": "^5.11.1"
+    "react-native-safe-area-context": "^5.11.1",
+    "react-native-web": "^0.21.4"
   },
   "devDependencies": {
     "@babel/core": "^7.26.0",
