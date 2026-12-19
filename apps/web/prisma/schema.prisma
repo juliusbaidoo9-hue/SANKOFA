@@ -48,6 +48,10 @@ model User {
 
   authIdentities AuthIdentity[]
   profile        UserProfile?
+  authoredItems  ContentItem[]
+  comments       Comment[]
+  reactions      ContentReaction[]
+  auditLogs      AuditLog[]
 
   @@map("users")
 }
@@ -83,4 +87,98 @@ model UserProfile {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("user_profiles")
+}
+
+enum ContentType {
+  VIDEO_STORY
+  DILEMMA
+  DAILY_PULSE
+}
+
+enum ContentStatus {
+  DRAFT
+  IN_REVIEW
+  SCHEDULED
+  PUBLISHED
+  ARCHIVED
+  REJECTED
+}
+
+model ContentItem {
+  id            String        @id @default(uuid()) @db.Uuid
+  authorId      String?       @map("author_id") @db.Uuid
+  isSystemPost  Boolean       @default(true) @map("is_system_post")
+  type          ContentType
+  channel       String        @default("For You")
+  status        ContentStatus @default(DRAFT)
+  title         String
+  body          String?
+  hashtags      String[]      @default([])
+  canvasStyle   Json?         @map("canvas_style")
+  quizOptions   Json?         @map("quiz_options")
+  videoUrl      String?       @map("video_url")
+  videoFileName String?       @map("video_file_name")
+  scheduledFor  DateTime?     @map("scheduled_for")
+  publishedAt   DateTime?     @map("published_at")
+  viewsCount    Int           @default(0) @map("views_count")
+  likesCount    Int           @default(0) @map("likes_count")
+  commentsCount Int           @default(0) @map("comments_count")
+  savesCount    Int           @default(0) @map("saves_count")
+  sharesCount   Int           @default(0) @map("shares_count")
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+
+  author    User?             @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  comments  Comment[]
+  reactions ContentReaction[]
+
+  @@index([status, channel, publishedAt])
+  @@index([authorId])
+  @@map("content_items")
+}
+
+model Comment {
+  id            String   @id @default(uuid()) @db.Uuid
+  contentItemId String   @map("content_item_id") @db.Uuid
+  authorId      String   @map("author_id") @db.Uuid
+  body          String
+  likesCount    Int      @default(0) @map("likes_count")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  contentItem ContentItem @relation(fields: [contentItemId], references: [id], onDelete: Cascade)
+  author      User        @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([contentItemId, createdAt])
+  @@map("comments")
+}
+
+model ContentReaction {
+  id            String   @id @default(uuid()) @db.Uuid
+  userId        String   @map("user_id") @db.Uuid
+  contentItemId String   @map("content_item_id") @db.Uuid
+  liked         Boolean  @default(false)
+  saved         Boolean  @default(false)
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contentItem ContentItem @relation(fields: [contentItemId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, contentItemId])
+  @@map("content_reactions")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  actorId    String   @map("actor_id") @db.Uuid
+  action     String
+  targetType String   @map("target_type")
+  targetId   String   @map("target_id")
+  metadata   Json?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  actor User @relation(fields: [actorId], references: [id], onDelete: Cascade)
+
+  @@index([actorId, createdAt])
+  @@map("audit_logs")
 }

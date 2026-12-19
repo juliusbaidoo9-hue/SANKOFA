@@ -16,6 +16,16 @@ function getFirebaseAdminApp(): App {
   }
 
   const projectId = process.env.FIREBASE_PROJECT_ID;
+  const emulatorHost = process.env.FIREBASE_AUTH_EMULATOR_HOST;
+
+  // In local development with Firebase Auth Emulator, service account credentials are not required.
+  if (emulatorHost && process.env.NODE_ENV !== "production") {
+    cachedApp = initializeApp({
+      projectId: projectId || "sankofa-local",
+    });
+    return cachedApp;
+  }
+
   const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
   const rawPrivateKey = process.env.FIREBASE_PRIVATE_KEY;
 

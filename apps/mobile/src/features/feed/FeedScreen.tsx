@@ -70,8 +70,9 @@ export function FeedScreen({
   onActiveSurfaceChange,
 }: FeedScreenProps) {
   const insets = useSafeAreaInsets();
-  const { width: windowWidth } = useWindowDimensions();
+  const { width: rawWindowWidth } = useWindowDimensions();
   const [activeChannelIndex, setActiveChannelIndex] = useState(INITIAL_CHANNEL_INDEX);
+  const [viewportWidth, setViewportWidth] = useState<number>(Math.min(rawWindowWidth, 430));
   const [viewportHeight, setViewportHeight] = useState<number>(0);
   const [activeIndexByChannel, setActiveIndexByChannel] = useState<Record<FeedChannel, number>>({
     Business: 0,
@@ -93,8 +94,7 @@ export function FeedScreen({
       "For You": [],
     };
     for (const ch of CHANNELS) {
-      const matches = items.filter((item) => item.channel.includes(ch));
-      map[ch] = matches.length > 0 ? matches : items;
+      map[ch] = items.filter((item) => item.channel.includes(ch));
     }
     return map;
   }, [items]);
@@ -111,28 +111,28 @@ export function FeedScreen({
 
   // Start pager cleanly on "For You" (page 2)
   useEffect(() => {
-    if (!didInitPagerRef.current && windowWidth > 0) {
+    if (!didInitPagerRef.current && viewportWidth > 0) {
       didInitPagerRef.current = true;
       pagerRef.current?.scrollTo({
-        x: INITIAL_CHANNEL_INDEX * windowWidth,
+        x: INITIAL_CHANNEL_INDEX * viewportWidth,
         animated: false,
       });
     }
-  }, [windowWidth]);
+  }, [viewportWidth]);
 
   // After publishing a new post, jump straight to For You index 0 so the user sees it immediately
   useEffect(() => {
     if (focusForYouNonce <= 0) return;
     setActiveChannelIndex(INITIAL_CHANNEL_INDEX);
     setActiveIndexByChannel((prev) => ({ ...prev, "For You": 0 }));
-    if (windowWidth > 0) {
+    if (viewportWidth > 0) {
       pagerRef.current?.scrollTo({
-        x: INITIAL_CHANNEL_INDEX * windowWidth,
+        x: INITIAL_CHANNEL_INDEX * viewportWidth,
         animated: false,
       });
     }
     forYouListRef.current?.scrollToOffset({ offset: 0, animated: false });
-  }, [focusForYouNonce, windowWidth]);
+  }, [focusForYouNonce, viewportWidth]);
 
   // Sequential lookahead preloader: warms next 3 feed items one-by-one (N+1 -> N+2 -> N+3)
   useEffect(() => {
@@ -162,7 +162,15 @@ export function FeedScreen({
   }, [activeVerticalIndex, activeChannelItems]);
 
   function handleLayout(event: LayoutChangeEvent) {
+    const nextWidth = Math.round(event.nativeEvent.layout.width);
     const nextHeight = Math.round(event.nativeEvent.layout.height);
+    if (nextWidth > 0 && nextWidth !== viewportWidth) {
+      setViewportWidth(nextWidth);
+      pagerRef.current?.scrollTo({
+        x: activeChannelIndex * nextWidth,
+        animated: false,
+      });
+    }
     if (nextHeight > 0 && nextHeight !== viewportHeight) {
       setViewportHeight(nextHeight);
     }
@@ -170,11 +178,11 @@ export function FeedScreen({
 
   function handleSwitchChannel(index: number) {
     setActiveChannelIndex(index);
-    pagerRef.current?.scrollTo({ x: index * windowWidth, animated: true });
+    pagerRef.current?.scrollTo({ x: index * viewportWidth, animated: true });
   }
 
   function handlePagerEnd(event: NativeSyntheticEvent<NativeScrollEvent>) {
-    const idx = Math.round(event.nativeEvent.contentOffset.x / Math.max(windowWidth, 1));
+    const idx = Math.round(event.nativeEvent.contentOffset.x / Math.max(viewportWidth, 1));
     const clamped = Math.max(0, Math.min(CHANNELS.length - 1, idx));
     setActiveChannelIndex(clamped);
   }
@@ -203,14 +211,22 @@ export function FeedScreen({
           showsHorizontalScrollIndicator={false}
           onMomentumScrollEnd={handlePagerEnd}
           scrollEventThrottle={16}
-          contentOffset={{ x: INITIAL_CHANNEL_INDEX * windowWidth, y: 0 }}
+          contentOffset={{ x: INITIAL_CHANNEL_INDEX * viewportWidth, y: 0 }}
           style={styles.pager}
         >
           {CHANNELS.map((channel) => (
-            <View key={channel} style={{ width: windowWidth, height: viewportHeight }}>
-              <FlatList
-                ref={channel === "For You" ? forYouListRef : undefined}
-                data={itemsByChannel[channel]}
+            <View key={channel} style={{ width: viewportWidth, height: viewportHeight }}>
+              {itemsByChannel[channel].length === 0 ? (
+                <View style={styles.emptyFeed}>
+                  <Text style={styles.emptyFeedTitle}>No posts available</Text>
+                  <Text style={styles.emptyFeedCopy}>
+                    Nothing published in {channel} yet. Tap + below to create one.
+                  </Text>
+                </View>
+              ) : (
+                <FlatList
+                  ref={channel === "For You" ? forYouListRef : undefined}
+                  data={itemsByChannel[channel]}
                 keyExtractor={(item) => `${channel}-${item.id}`}
                 pagingEnabled
                 nestedScrollEnabled
@@ -228,19 +244,21 @@ export function FeedScreen({
                   offset: viewportHeight * index,
                   index,
                 })}
-                renderItem={({ item }) => {
+                renderItem={({ item, index }) => {
                   const liked = Boolean(likedIds[item.id]);
                   const saved = Boolean(savedIds[item.id]);
                   const commentCount = commentCounts[item.id] ?? item.comments;
                   const isCommunityPost = item.id.startsWith("user-");
                   const creatorHandler =
                     isCommunityPost && onPressCreator ? () => onPressCreator(item) : undefined;
+                  const isCardActive = channel === activeChannel && index === activeVerticalIndex;
 
                   if (item.kind === "video") {
                     return (
                       <VideoStoryCard
                         item={item}
                         height={viewportHeight}
+                        isActive={isCardActive}
                         liked={liked}
                         saved={saved}
                         commentCount={commentCount}
@@ -290,6 +308,7 @@ export function FeedScreen({
                   );
                 }}
               />
+              )}
             </View>
           ))}
         </ScrollView>
@@ -367,6 +386,26 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: sankofaTheme.colors.darkCanvas,
+  },
+  emptyFeed: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 32,
+    gap: 8,
+  },
+  emptyFeedTitle: {
+    fontFamily: sankofaTheme.typography.fontFamily.bold,
+    fontSize: 18,
+    fontWeight: "700",
+    color: "#FFFFFF",
+  },
+  emptyFeedCopy: {
+    fontFamily: sankofaTheme.typography.fontFamily.regular,
+    fontSize: 14,
+    color: "rgba(255, 255, 255, 0.65)",
+    textAlign: "center",
+    lineHeight: 20,
   },
   pager: {
     flex: 1,

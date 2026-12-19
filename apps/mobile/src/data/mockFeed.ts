@@ -18,6 +18,7 @@ export interface VideoStoryItem {
   framework: string;
   caption: string;
   image: ImageSourcePropType;
+  videoUrl?: string;
   likes: number;
   comments: number;
   saves: number;

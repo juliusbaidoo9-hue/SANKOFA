@@ -38,7 +38,6 @@ interface SettingsScreenProps {
   onClose: () => void;
   onEditProfile: () => void;
   onOpenNotifications?: () => void;
-  onReplayOnboarding?: () => void;
   onSignOut?: () => void;
   onDeleteAccount?: () => void;
 }
@@ -51,7 +50,6 @@ export function SettingsScreen({
   onClose,
   onEditProfile,
   onOpenNotifications,
-  onReplayOnboarding,
   onSignOut,
   onDeleteAccount,
 }: SettingsScreenProps) {
@@ -225,18 +223,6 @@ export function SettingsScreen({
               thumbColor="#FFFFFF"
             />
           </View>
-          {onReplayOnboarding && (
-            <>
-              <View style={[styles.hairline, { backgroundColor: palette.border }]} />
-              {renderRow(
-                "sparkles-outline",
-                "Replay onboarding",
-                undefined,
-                false,
-                onReplayOnboarding,
-              )}
-            </>
-          )}
         </View>
 
         <Text style={[styles.groupLabel, { color: palette.textMuted }]}>PRIVACY</Text>

@@ -8,6 +8,7 @@ import {
   Text,
   useWindowDimensions,
   View,
+  type LayoutChangeEvent,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
 } from "react-native";
@@ -56,11 +57,19 @@ export function PlayScreen({
   onRequireAuth,
 }: PlayScreenProps) {
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const { width: rawWindowWidth } = useWindowDimensions();
   const { palette } = useAppTheme();
+  const [viewportWidth, setViewportWidth] = useState(Math.min(rawWindowWidth, 430));
   const [activeTab, setActiveTab] = useState<PlayTab>("scenarios");
   const [activeModal, setActiveModal] = useState<PlayModal>("none");
   const pagerRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+
+  function handleLayout(event: LayoutChangeEvent) {
+    const nextWidth = Math.round(event.nativeEvent.layout.width);
+    if (nextWidth > 0 && nextWidth !== viewportWidth) {
+      setViewportWidth(nextWidth);
+    }
+  }
 
   function handleStartMode(mode: PlayModal, label: string) {
     if (onRequireAuth) {
@@ -71,16 +80,19 @@ export function PlayScreen({
   }
   function handleSelectTab(tab: PlayTab) {
     setActiveTab(tab);
-    pagerRef.current?.scrollTo({ x: tab === "scenarios" ? 0 : width, animated: true });
+    pagerRef.current?.scrollTo({ x: tab === "scenarios" ? 0 : viewportWidth, animated: true });
   }
 
   function handlePagerEnd(event: NativeSyntheticEvent<NativeScrollEvent>) {
-    const pageIndex = Math.round(event.nativeEvent.contentOffset.x / Math.max(width, 1));
+    const pageIndex = Math.round(event.nativeEvent.contentOffset.x / Math.max(viewportWidth, 1));
     setActiveTab(pageIndex === 1 ? "leaderboard" : "scenarios");
   }
 
   return (
-    <View style={[styles.root, { backgroundColor: palette.canvas, paddingTop: insets.top + 8 }]}>
+    <View
+      onLayout={handleLayout}
+      style={[styles.root, { backgroundColor: palette.canvas, paddingTop: insets.top + 8 }]}
+    >
       {/* Centered Top Tabs (Scenarios · Leaderboard) — swipeable left/right */}
       <View style={[styles.topTabs, { borderBottomColor: palette.border }]}>
         {(
@@ -126,7 +138,7 @@ export function PlayScreen({
       >
         {/* Page 0: Scenarios */}
         <ScrollView
-          style={{ width }}
+          style={{ width: viewportWidth }}
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
@@ -207,7 +219,7 @@ export function PlayScreen({
 
         {/* Page 1: Leaderboard */}
         <ScrollView
-          style={{ width }}
+          style={{ width: viewportWidth }}
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >

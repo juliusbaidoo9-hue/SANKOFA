@@ -1,15 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Modal, StyleSheet, Text, View } from "react-native";
+import { Modal, Platform, StyleSheet, Text, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { BottomNavBar, type AppTab } from "./src/components/BottomNavBar";
-import {
-  INITIAL_COMMENTS,
-  INITIAL_FEED_ITEMS,
-  MOCK_PROFILE,
-  type FeedComment,
-  type FeedItem,
-} from "./src/data/mockFeed";
+import { MOCK_PROFILE, type FeedComment, type FeedItem } from "./src/data/mockFeed";
 import { type LeaderboardEntry } from "./src/data/mockLearnPlay";
 import { AuthSheet, type AuthUser } from "./src/features/auth/AuthSheet";
 import { CreateScenarioModal } from "./src/features/create/CreateScenarioModal";
@@ -19,7 +13,6 @@ import { LearnScreen } from "./src/features/learn/LearnScreen";
 import { EditProfileModal, type EditableProfile } from "./src/features/me/EditProfileModal";
 import { MeScreen, type PostDraft } from "./src/features/me/MeScreen";
 import {
-  INITIAL_NOTIFICATIONS,
   NotificationsScreen,
   type ActivityNotification,
 } from "./src/features/notifications/NotificationsScreen";
@@ -31,32 +24,17 @@ import {
   SettingsScreen,
   type AppSettings,
 } from "./src/features/settings/SettingsScreen";
+import {
+  createLivePost,
+  fetchLiveComments,
+  fetchLiveFeed,
+  postLiveComment,
+  syncLiveReaction,
+} from "./src/services/api/sankofaApi";
 import { loadJson, saveJson, STORAGE_KEYS } from "./src/services/storage/localStore";
 import { ThemeProvider, useAppTheme } from "./src/theme/ThemeContext";
 
 type OverlayRoute = "none" | "search" | "notifications" | "settings" | "create" | "edit-profile";
-
-const INITIAL_DRAFTS: PostDraft[] = [
-  {
-    id: "draft-starter-1",
-    postType: "scenario",
-    category: "Pricing",
-    text: "Fuel went up 15% this week—should I add a delivery fee or raise menu prices slightly?",
-    savedAt: "Yesterday",
-    canvasStyle: {
-      backgroundColor: "#14213D",
-      textColor: "#FFFFFF",
-      fontStyle: "bold",
-    },
-    includeQuiz: true,
-    choices: [
-      "Add a transparent delivery fee so dine-in prices stay steady",
-      "Absorb the full fuel hike indefinitely",
-      "Cancel all delivery orders immediately",
-    ],
-    bestChoiceIndex: 0,
-  },
-];
 
 function SankofaAppShell() {
   const { mode, palette } = useAppTheme();
@@ -82,10 +60,11 @@ function SankofaAppShell() {
     setAuthPromptReason(reason);
   }
 
-  const [feedItems, setFeedItems] = useState<FeedItem[]>(INITIAL_FEED_ITEMS);
+  // Live PostgreSQL Feed state (zero hardcoded dummy posts!)
+  const [feedItems, setFeedItems] = useState<FeedItem[]>([]);
   const [userPostIds, setUserPostIds] = useState<string[]>([]);
-  const [drafts, setDrafts] = useState<PostDraft[]>(INITIAL_DRAFTS);
-  const [notifications, setNotifications] = useState<ActivityNotification[]>(INITIAL_NOTIFICATIONS);
+  const [drafts, setDrafts] = useState<PostDraft[]>([]);
+  const [notifications, setNotifications] = useState<ActivityNotification[]>([]);
   const [pendingPosts, setPendingPosts] = useState<FeedItem[]>([]);
   const [editingDraft, setEditingDraft] = useState<PostDraft | null>(null);
   const [viewingLeader, setViewingLeader] = useState<LeaderboardEntry | null>(null);
@@ -94,10 +73,7 @@ function SankofaAppShell() {
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [likedIds, setLikedIds] = useState<Record<string, boolean>>({});
-  const [savedIds, setSavedIds] = useState<Record<string, boolean>>({
-    "vid-1": true,
-    "dil-1": true,
-  });
+  const [savedIds, setSavedIds] = useState<Record<string, boolean>>({});
 
   function showToast(msg: string) {
     setToastMessage(msg);
@@ -107,9 +83,43 @@ function SankofaAppShell() {
   const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>({});
   const [xpEarned, setXpEarned] = useState(0);
 
-  const [commentsByItem, setCommentsByItem] =
-    useState<Record<string, FeedComment[]>>(INITIAL_COMMENTS);
+  const [commentsByItem, setCommentsByItem] = useState<Record<string, FeedComment[]>>({});
   const [activeCommentsItemId, setActiveCommentsItemId] = useState<string | null>(null);
+
+  // Load live Feed from PostgreSQL backend (/api/v1/feed)
+  useEffect(() => {
+    let active = true;
+    void fetchLiveFeed()
+      .then(({ items, authorIdsByPost }) => {
+        if (!active) return;
+        setFeedItems(items);
+        if (authUser?.profile.id) {
+          setUserPostIds(
+            items.filter((i) => authorIdsByPost[i.id] === authUser.profile.id).map((i) => i.id),
+          );
+        }
+      })
+      .catch(() => {
+        if (active) setFeedItems([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [authUser?.profile.id]);
+
+  // Load live comments when opening CommentsSheet
+  useEffect(() => {
+    if (!activeCommentsItemId) return;
+    let active = true;
+    void fetchLiveComments(activeCommentsItemId).then((list) => {
+      if (active) {
+        setCommentsByItem((prev) => ({ ...prev, [activeCommentsItemId]: list }));
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [activeCommentsItemId]);
 
   const [profile, setProfile] = useState<EditableProfile>({
     name: MOCK_PROFILE.name,
@@ -134,7 +144,6 @@ function SankofaAppShell() {
         savedSettings,
         savedDrafts,
         savedPending,
-        savedUserPosts,
         savedProfile,
         savedXp,
         savedLiked,
@@ -145,28 +154,19 @@ function SankofaAppShell() {
         loadJson<AppSettings>(STORAGE_KEYS.settings),
         loadJson<PostDraft[]>(STORAGE_KEYS.drafts),
         loadJson<FeedItem[]>(STORAGE_KEYS.pendingPosts),
-        loadJson<FeedItem[]>(STORAGE_KEYS.userPosts),
         loadJson<Omit<EditableProfile, "avatar">>(STORAGE_KEYS.profile),
         loadJson<number>(STORAGE_KEYS.xpEarned),
         loadJson<Record<string, boolean>>(STORAGE_KEYS.likedIds),
         loadJson<Record<string, boolean>>(STORAGE_KEYS.savedIds),
       ]);
       if (!active) return;
-      if (savedAuth && typeof savedAuth.identifier === "string") setAuthUser(savedAuth);
+      if (savedAuth && typeof savedAuth.idToken === "string") setAuthUser(savedAuth);
       if (savedOnboardingDone === true) setOnboardingDone(true);
       if (savedSettings && typeof savedSettings.dailyGoal === "string") {
         setAppSettings(savedSettings);
       }
       if (Array.isArray(savedDrafts)) setDrafts(savedDrafts);
       if (Array.isArray(savedPending)) setPendingPosts(savedPending);
-      if (Array.isArray(savedUserPosts) && savedUserPosts.length > 0) {
-        setUserPostIds(savedUserPosts.map((p) => p.id));
-        setFeedItems((prev) => {
-          const existingIds = new Set(prev.map((p) => p.id));
-          const uniqueSaved = savedUserPosts.filter((p) => !existingIds.has(p.id));
-          return [...uniqueSaved, ...prev];
-        });
-      }
       if (savedProfile && typeof savedProfile.name === "string") {
         setProfile((prev) => ({
           ...prev,
@@ -267,10 +267,8 @@ function SankofaAppShell() {
   const commentCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     for (const item of feedItems) {
-      const initialList = INITIAL_COMMENTS[item.id]?.length ?? 0;
-      const currentList = commentsByItem[item.id]?.length ?? 0;
-      const delta = Math.max(0, currentList - initialList);
-      counts[item.id] = item.comments + delta;
+      const loaded = commentsByItem[item.id];
+      counts[item.id] = loaded ? Math.max(item.comments, loaded.length) : item.comments;
     }
     return counts;
   }, [feedItems, commentsByItem]);
@@ -279,11 +277,6 @@ function SankofaAppShell() {
     () => feedItems.filter((item) => userPostIds.includes(item.id)),
     [feedItems, userPostIds],
   );
-
-  useEffect(() => {
-    if (!hydrated) return;
-    void saveJson(STORAGE_KEYS.userPosts, userPosts);
-  }, [userPosts, hydrated]);
 
   const likedItems = useMemo(
     () => feedItems.filter((item) => Boolean(likedIds[item.id])),
@@ -306,19 +299,31 @@ function SankofaAppShell() {
 
   function handleToggleLike(id: string) {
     requireAuth("Sign in to like posts", () => {
-      setLikedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+      const nextLiked = !likedIds[id];
+      setLikedIds((prev) => ({ ...prev, [id]: nextLiked }));
+      if (authUser?.idToken) {
+        void syncLiveReaction(authUser.idToken, id, { liked: nextLiked });
+      }
     });
   }
 
   function handleLikeOnly(id: string) {
     requireAuth("Sign in to like posts", () => {
-      setLikedIds((prev) => (prev[id] ? prev : { ...prev, [id]: true }));
+      if (likedIds[id]) return;
+      setLikedIds((prev) => ({ ...prev, [id]: true }));
+      if (authUser?.idToken) {
+        void syncLiveReaction(authUser.idToken, id, { liked: true });
+      }
     });
   }
 
   function handleToggleSave(id: string) {
     requireAuth("Sign in to save posts", () => {
-      setSavedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+      const nextSaved = !savedIds[id];
+      setSavedIds((prev) => ({ ...prev, [id]: nextSaved }));
+      if (authUser?.idToken) {
+        void syncLiveReaction(authUser.idToken, id, { saved: nextSaved });
+      }
     });
   }
 
@@ -338,28 +343,16 @@ function SankofaAppShell() {
 
   function handleAddCommentForItem(itemId: string, text: string) {
     requireAuth("Sign in to comment", () => {
-      const initials = profile.name
-        .split(/\s+/)
-        .map((part) => part[0] ?? "")
-        .join("")
-        .slice(0, 2)
-        .toUpperCase();
-
-      const newComment: FeedComment = {
-        id: `comment-${Date.now()}`,
-        author: profile.name,
-        initials: initials || "ME",
-        badge: profile.level,
-        timeAgo: "Just now",
-        text,
-        likes: 0,
-        liked: false,
-      };
-
-      setCommentsByItem((prev) => ({
-        ...prev,
-        [itemId]: [newComment, ...(prev[itemId] ?? [])],
-      }));
+      if (authUser?.idToken) {
+        void postLiveComment(authUser.idToken, itemId, text)
+          .then((savedComment) => {
+            setCommentsByItem((prev) => ({
+              ...prev,
+              [itemId]: [savedComment, ...(prev[itemId] ?? [])],
+            }));
+          })
+          .catch(() => showToast("Failed to post comment"));
+      }
     });
   }
 
@@ -394,22 +387,29 @@ function SankofaAppShell() {
     setOverlay("none");
 
     const isOffline = typeof navigator !== "undefined" && navigator.onLine === false;
-    if (isOffline) {
+    if (isOffline || !authUser?.idToken) {
       setPendingPosts((prev) => [newItem, ...prev]);
       showToast("No internet · post queued and will upload once you're back online");
       return;
     }
 
-    setFeedItems((prev) => [newItem, ...prev]);
-    setUserPostIds((prev) => [newItem.id, ...prev]);
-    setActiveTab("feed");
-    setFocusForYouNonce((n) => n + 1);
-    const isLightCard =
-      newItem.kind === "pulse"
-        ? !newItem.canvasStyle || newItem.canvasStyle.backgroundColor === "#F4EFE6"
-        : newItem.kind === "dilemma" && newItem.canvasStyle?.backgroundColor === "#F4EFE6";
-    setFeedSurface(isLightCard ? "light" : "dark");
-    showToast("Posted to For You");
+    void createLivePost(authUser.idToken, newItem)
+      .then((persisted) => {
+        setFeedItems((prev) => [persisted, ...prev]);
+        setUserPostIds((prev) => [persisted.id, ...prev]);
+        setActiveTab("feed");
+        setFocusForYouNonce((n) => n + 1);
+        const isLightCard =
+          persisted.kind === "pulse"
+            ? !persisted.canvasStyle || persisted.canvasStyle.backgroundColor === "#F4EFE6"
+            : persisted.kind === "dilemma" && persisted.canvasStyle?.backgroundColor === "#F4EFE6";
+        setFeedSurface(isLightCard ? "light" : "dark");
+        showToast("Posted to For You");
+      })
+      .catch(() => {
+        setPendingPosts((prev) => [newItem, ...prev]);
+        showToast("Connection issue · post queued for automatic retry");
+      });
   }
 
   function handleSaveDraft(draft: PostDraft) {
@@ -642,10 +642,6 @@ function SankofaAppShell() {
           onClose={() => setOverlay("none")}
           onEditProfile={() => setOverlay("edit-profile")}
           onOpenNotifications={() => setOverlay("notifications")}
-          onReplayOnboarding={() => {
-            setOverlay("none");
-            setShowOnboarding(true);
-          }}
           onSignOut={() => {
             setAuthUser(null);
             setOverlay("none");
@@ -759,6 +755,14 @@ function SankofaAppShell() {
         }}
         onAuthenticated={(user) => {
           setAuthUser(user);
+          if (user.profile.firstName) {
+            setProfile((prev) => ({
+              ...prev,
+              name: user.profile.firstName || prev.name,
+              handle: `@${(user.profile.firstName || "member").toLowerCase().replace(/\s+/g, ".")}`,
+              city: user.profile.city || prev.city,
+            }));
+          }
           setAuthPromptReason(null);
           const pending = pendingActionRef.current;
           pendingActionRef.current = null;
@@ -794,16 +798,38 @@ function SankofaAppShell() {
 }
 
 export default function App() {
-  return (
+  const shell = (
     <SafeAreaProvider>
       <ThemeProvider initialMode="light">
         <SankofaAppShell />
       </ThemeProvider>
     </SafeAreaProvider>
   );
+
+  if (Platform.OS === "web") {
+    return (
+      <View style={styles.webBackdrop}>
+        <View style={styles.webPhoneFrame}>{shell}</View>
+      </View>
+    );
+  }
+
+  return shell;
 }
 
 const styles = StyleSheet.create({
+  webBackdrop: {
+    flex: 1,
+    backgroundColor: "#0B0F19",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  webPhoneFrame: {
+    flex: 1,
+    width: "100%",
+    maxWidth: 430,
+    overflow: "hidden",
+  },
   root: {
     flex: 1,
   },

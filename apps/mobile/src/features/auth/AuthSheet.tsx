@@ -11,15 +11,23 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import {
+  sendPhoneOtpEmulator,
+  signInOrRegisterEmulator,
+  verifyPhoneOtpEmulator,
+  type LiveSessionUser,
+} from "../../services/api/sankofaApi";
 import { useAppTheme } from "../../theme/ThemeContext";
 import { sankofaTheme } from "../../theme/tokens";
 
 export interface AuthUser {
   method: "phone" | "google" | "email";
   identifier: string;
+  idToken: string;
+  profile: LiveSessionUser;
 }
 
-type AuthStep = "main" | "otp" | "email" | "email-sent";
+type AuthStep = "main" | "otp" | "email";
 
 interface AuthSheetProps {
   visible: boolean;
@@ -40,23 +48,87 @@ export function AuthSheet({
   const [step, setStep] = useState<AuthStep>("main");
   const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
+  const [phoneSessionInfo, setPhoneSessionInfo] = useState<string | null>(null);
+  const [devOtpHint, setDevOtpHint] = useState<string | null>(null);
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const cleanPhone = phone.replace(/\s+/g, "");
+  const cleanPhone = phone.replace(/\D+/g, "").replace(/^0/, "");
   const canContinuePhone = cleanPhone.length >= 9;
-  const canVerifyOtp = otp.trim().length >= 4;
-  const canSendEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  const canVerifyOtp = otp.trim().length === 6 && Boolean(phoneSessionInfo);
+  const canSubmitEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) && password.length >= 6;
 
   function resetAndClose() {
     setStep("main");
     setOtp("");
+    setPhoneSessionInfo(null);
+    setDevOtpHint(null);
+    setError(null);
     onClose();
   }
 
-  function finishAuth(user: AuthUser) {
-    setStep("main");
-    setOtp("");
-    onAuthenticated(user);
+  async function handleSendPhoneOtp() {
+    setError(null);
+    setLoading(true);
+    try {
+      const e164 = `+233${cleanPhone}`;
+      const { sessionInfo, devOtpCode } = await sendPhoneOtpEmulator(e164);
+      setPhoneSessionInfo(sessionInfo);
+      setDevOtpHint(devOtpCode ?? null);
+      setStep("otp");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not send OTP code.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleVerifyPhoneOtp() {
+    if (!phoneSessionInfo) return;
+    setError(null);
+    setLoading(true);
+    try {
+      const e164 = `+233${cleanPhone}`;
+      const { idToken, user } = await verifyPhoneOtpEmulator({
+        sessionInfo: phoneSessionInfo,
+        code: otp,
+      });
+      setStep("main");
+      setOtp("");
+      setPhoneSessionInfo(null);
+      setDevOtpHint(null);
+      onAuthenticated({ method: "phone", identifier: e164, idToken, profile: user });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Invalid OTP code.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function runLiveAuth(
+    method: AuthUser["method"],
+    identifier: string,
+    emuEmail: string,
+    emuPassword: string,
+  ) {
+    setError(null);
+    setLoading(true);
+    try {
+      const { idToken, user } = await signInOrRegisterEmulator({
+        email: emuEmail,
+        password: emuPassword,
+      });
+      setStep("main");
+      setOtp("");
+      setPassword("");
+      onAuthenticated({ method, identifier, idToken, profile: user });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not sign in. Check server connection.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -79,12 +151,14 @@ export function AuthSheet({
           >
             <View style={[styles.handle, { backgroundColor: palette.border }]} />
 
-            {/* Top header row */}
             <View style={styles.headerRow}>
               {step !== "main" ? (
                 <Pressable
                   accessibilityLabel="Back"
-                  onPress={() => setStep(step === "email-sent" ? "email" : "main")}
+                  onPress={() => {
+                    setError(null);
+                    setStep("main");
+                  }}
                   style={styles.headerIconBtn}
                 >
                   <Ionicons name="chevron-back" size={22} color={palette.textPrimary} />
@@ -98,9 +172,7 @@ export function AuthSheet({
                   ? reason
                   : step === "otp"
                     ? "Enter OTP code"
-                    : step === "email"
-                      ? "Continue with Email"
-                      : "Check your inbox"}
+                    : "Continue with Email"}
               </Text>
 
               <Pressable
@@ -112,20 +184,20 @@ export function AuthSheet({
               </Pressable>
             </View>
 
+            {error && (
+              <Text style={[styles.errorText, { color: palette.danger, backgroundColor: palette.dangerBg }]}>
+                {error}
+              </Text>
+            )}
+
             {/* STEP 1: Main Bottom Sheet (Phone +233 | Google | Email) */}
             {step === "main" && (
               <View style={styles.body}>
                 <Text style={[styles.subtitle, { color: palette.textMuted }]}>
-                  Like, save, comment, and build your daily streak.
+                  Creates your account automatically if you&apos;re new.
                 </Text>
 
-                {/* Phone number with +233 country code + divider */}
-                <View
-                  style={[
-                    styles.phoneRow,
-                    { backgroundColor: palette.surfaceAlt },
-                  ]}
-                >
+                <View style={[styles.phoneRow, { backgroundColor: palette.surfaceAlt }]}>
                   <View style={styles.countryCodeWrap}>
                     <Text style={[styles.countryCodeText, { color: palette.textPrimary }]}>
                       +233
@@ -144,15 +216,17 @@ export function AuthSheet({
                 </View>
 
                 <Pressable
-                  disabled={!canContinuePhone}
-                  onPress={() => setStep("otp")}
+                  disabled={!canContinuePhone || loading}
+                  onPress={() => void handleSendPhoneOtp()}
                   style={[
                     styles.primaryBtn,
                     { backgroundColor: palette.ctaBg },
-                    !canContinuePhone && styles.disabledBtn,
+                    (!canContinuePhone || loading) && styles.disabledBtn,
                   ]}
                 >
-                  <Text style={[styles.primaryBtnText, { color: palette.ctaText }]}>Continue</Text>
+                  <Text style={[styles.primaryBtnText, { color: palette.ctaText }]}>
+                    {loading ? "Sending OTP..." : "Continue"}
+                  </Text>
                 </Pressable>
 
                 <View style={styles.orRow}>
@@ -162,18 +236,29 @@ export function AuthSheet({
                 </View>
 
                 <Pressable
+                  disabled={loading}
                   onPress={() =>
-                    finishAuth({ method: "google", identifier: "ama.mensah@gmail.com" })
+                    void runLiveAuth(
+                      "google",
+                      "learner.google@sankofa.app",
+                      "learner.google@sankofa.app",
+                      "SankofaGoogle2026!",
+                    )
                   }
-                  style={[styles.secondaryBtn, { backgroundColor: palette.surfaceAlt }]}
+                  style={[
+                    styles.secondaryBtn,
+                    { backgroundColor: palette.surfaceAlt },
+                    loading && styles.disabledBtn,
+                  ]}
                 >
                   <Ionicons name="logo-google" size={18} color={palette.textPrimary} />
                   <Text style={[styles.secondaryBtnText, { color: palette.textPrimary }]}>
-                    Continue with Google
+                    {loading ? "Connecting..." : "Continue with Google"}
                   </Text>
                 </Pressable>
 
                 <Pressable
+                  disabled={loading}
                   onPress={() => setStep("email")}
                   style={[styles.secondaryBtn, { backgroundColor: palette.surfaceAlt }]}
                 >
@@ -185,17 +270,18 @@ export function AuthSheet({
               </View>
             )}
 
-            {/* STEP 2: Phone OTP */}
+            {/* STEP 2: Real Firebase Phone OTP Verification */}
             {step === "otp" && (
               <View style={styles.body}>
                 <Text style={[styles.subtitle, { color: palette.textMuted }]}>
-                  We sent a 6-digit code to +233 {phone.trim()}.
+                  Enter the 6-digit code sent to +233 {cleanPhone}.
+                  {devOtpHint ? ` (Local dev code: ${devOtpHint})` : ""}
                 </Text>
 
                 <TextInput
                   value={otp}
                   onChangeText={setOtp}
-                  placeholder="Enter 6-digit code (e.g. 123456)"
+                  placeholder="Enter 6-digit OTP code"
                   placeholderTextColor={palette.textMuted}
                   keyboardType="number-pad"
                   maxLength={6}
@@ -207,28 +293,26 @@ export function AuthSheet({
                 />
 
                 <Pressable
-                  disabled={!canVerifyOtp}
-                  onPress={() =>
-                    finishAuth({ method: "phone", identifier: `+233${cleanPhone}` })
-                  }
+                  disabled={!canVerifyOtp || loading}
+                  onPress={() => void handleVerifyPhoneOtp()}
                   style={[
                     styles.primaryBtn,
                     { backgroundColor: palette.ctaBg },
-                    !canVerifyOtp && styles.disabledBtn,
+                    (!canVerifyOtp || loading) && styles.disabledBtn,
                   ]}
                 >
                   <Text style={[styles.primaryBtnText, { color: palette.ctaText }]}>
-                    Verify &amp; Sign In
+                    {loading ? "Verifying..." : "Verify & Sign In"}
                   </Text>
                 </Pressable>
               </View>
             )}
 
-            {/* STEP 3: Email Magic Link Input */}
+            {/* STEP 3: Email + Password (Auto-creates account or signs in via Firebase Emulator) */}
             {step === "email" && (
               <View style={styles.body}>
                 <Text style={[styles.subtitle, { color: palette.textMuted }]}>
-                  Enter your email and we&apos;ll send you a one-time sign-in link.
+                  Sign in or create a fresh Sankofa account with your email.
                 </Text>
 
                 <TextInput
@@ -246,43 +330,29 @@ export function AuthSheet({
                   ]}
                 />
 
+                <TextInput
+                  value={password}
+                  onChangeText={setPassword}
+                  placeholder="Password (min 6 characters)"
+                  placeholderTextColor={palette.textMuted}
+                  secureTextEntry
+                  style={[
+                    styles.singleInput,
+                    { backgroundColor: palette.surfaceAlt, color: palette.textPrimary },
+                  ]}
+                />
+
                 <Pressable
-                  disabled={!canSendEmail}
-                  onPress={() => setStep("email-sent")}
+                  disabled={!canSubmitEmail || loading}
+                  onPress={() => void runLiveAuth("email", email.trim(), email.trim(), password)}
                   style={[
                     styles.primaryBtn,
                     { backgroundColor: palette.ctaBg },
-                    !canSendEmail && styles.disabledBtn,
+                    (!canSubmitEmail || loading) && styles.disabledBtn,
                   ]}
                 >
                   <Text style={[styles.primaryBtnText, { color: palette.ctaText }]}>
-                    Send one-time link
-                  </Text>
-                </Pressable>
-              </View>
-            )}
-
-            {/* STEP 4: Email Magic Link Sent */}
-            {step === "email-sent" && (
-              <View style={styles.body}>
-                <View style={[styles.sentIconCircle, { backgroundColor: palette.mintBg }]}>
-                  <Ionicons name="mail-open-outline" size={28} color={palette.mint} />
-                </View>
-
-                <Text style={[styles.subtitle, { color: palette.textMuted, textAlign: "center" }]}>
-                  We sent a one-time sign-in link to{" "}
-                  <Text style={{ color: palette.textPrimary, fontWeight: "700" }}>
-                    {email.trim()}
-                  </Text>
-                  . Tap the link in your email to log in.
-                </Text>
-
-                <Pressable
-                  onPress={() => finishAuth({ method: "email", identifier: email.trim() })}
-                  style={[styles.primaryBtn, { backgroundColor: palette.ctaBg }]}
-                >
-                  <Text style={[styles.primaryBtnText, { color: palette.ctaText }]}>
-                    Simulate Opening Link (Demo)
+                    {loading ? "Signing in..." : "Continue"}
                   </Text>
                 </Pressable>
               </View>
@@ -337,6 +407,14 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     textAlign: "center",
     flex: 1,
+  },
+  errorText: {
+    fontFamily: sankofaTheme.typography.fontFamily.medium,
+    fontSize: 13,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 10,
+    marginBottom: 10,
   },
   body: {
     gap: 12,
@@ -422,14 +500,5 @@ const styles = StyleSheet.create({
     fontFamily: sankofaTheme.typography.fontFamily.bold,
     fontSize: 15,
     fontWeight: "600",
-  },
-  sentIconCircle: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    alignItems: "center",
-    justifyContent: "center",
-    alignSelf: "center",
-    marginVertical: 6,
   },
 });

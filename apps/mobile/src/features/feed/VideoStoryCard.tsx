@@ -2,16 +2,19 @@ import React, { useEffect, useRef, useState } from "react";
 import { Animated, Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient, type LinearGradientProps } from "expo-linear-gradient";
+import { useVideoPlayer, VideoView, type VideoViewProps } from "expo-video";
 import type { VideoStoryItem } from "../../data/mockFeed";
 import { sankofaTheme } from "../../theme/tokens";
 import { ActionRail } from "./ActionRail";
 
 const Gradient = LinearGradient as unknown as React.ComponentType<LinearGradientProps>;
-const DOUBLE_TAP_DELAY_MS = 260;
+const ExpoVideoView = VideoView as unknown as React.ComponentType<VideoViewProps>;
+const DOUBLE_TAP_DELAY_MS = 220;
 
 interface VideoStoryCardProps {
   item: VideoStoryItem;
   height: number;
+  isActive?: boolean;
   liked: boolean;
   saved: boolean;
   commentCount: number;
@@ -22,9 +25,45 @@ interface VideoStoryCardProps {
   onPressCreator?: () => void;
 }
 
+function LoopingVideoBackdrop({
+  uri,
+  shouldPlay,
+}: {
+  uri: string;
+  shouldPlay: boolean;
+}) {
+  const player = useVideoPlayer(uri, (p) => {
+    p.loop = true;
+    if (shouldPlay) {
+      p.play();
+    }
+  });
+
+  useEffect(() => {
+    if (shouldPlay) {
+      player.play();
+    } else {
+      player.pause();
+    }
+  }, [player, shouldPlay]);
+
+  return (
+    <View style={StyleSheet.absoluteFill} pointerEvents="none">
+      <ExpoVideoView
+        player={player}
+        style={StyleSheet.absoluteFill}
+        contentFit="cover"
+        nativeControls={false}
+        allowsPictureInPicture={false}
+      />
+    </View>
+  );
+}
+
 export function VideoStoryCard({
   item,
   height,
+  isActive = true,
   liked,
   saved,
   commentCount,
@@ -39,6 +78,13 @@ export function VideoStoryCard({
   const singleTapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const heartScale = useRef(new Animated.Value(0)).current;
   const heartOpacity = useRef(new Animated.Value(0)).current;
+
+  // Reset manual pause whenever the card leaves view so returning to it auto-plays cleanly
+  useEffect(() => {
+    if (!isActive) {
+      setPaused(false);
+    }
+  }, [isActive]);
 
   useEffect(() => {
     return () => {
@@ -90,7 +136,11 @@ export function VideoStoryCard({
 
   return (
     <Pressable onPress={handleSurfacePress} style={[styles.container, { height }]}>
-      <Image source={item.image} style={StyleSheet.absoluteFill} resizeMode="cover" />
+      {item.videoUrl ? (
+        <LoopingVideoBackdrop uri={item.videoUrl} shouldPlay={isActive && !paused} />
+      ) : (
+        <Image source={item.image} style={StyleSheet.absoluteFill} resizeMode="cover" />
+      )}
 
       {/* Subtle top scrim (12%) for floating channel tabs */}
       <Gradient

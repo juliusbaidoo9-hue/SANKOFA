@@ -18,6 +18,9 @@
     "ios": {
       "bundleIdentifier": "com.sankofa.app",
       "supportsTablet": false
-    }
+    },
+    "plugins": [
+      "expo-video"
+    ]
   }
 }
