@@ -18,6 +18,14 @@
     "ios": {
       "bundleIdentifier": "com.sankofa.app",
       "supportsTablet": false
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "backgroundColor": "#14213D"
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
     }
   }
 }
